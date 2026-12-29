@@ -1,0 +1,46 @@
+import type { ImageSourcePropType } from 'react-native';
+import type { Difficulty, GrammarExercise } from './grammar';
+
+export type GrammarLesson = {
+  id: string;
+  title: string;
+  summary: string;
+  markdown: string;
+  images: Record<string, ImageSourcePropType>;
+  exercises: Record<Difficulty, GrammarExercise[]>;
+  reviewExercises: Record<Difficulty, GrammarExercise[]>;
+};
+
+export const grammarLessons: GrammarLesson[] = [
+  {
+    id: 'present-perfect-vs-past-simple',
+    title: 'Present Perfect vs Past Simple',
+    summary: 'Connect past events to the present or place them in a finished time.',
+    markdown: require('../lessons/present-perfect-vs-past-simple/lesson.md'),
+    images: { 'assets/tense-timeline.png': require('../lessons/present-perfect-vs-past-simple/assets/tense-timeline.png') },
+    exercises: require('../lessons/present-perfect-vs-past-simple/exercises.json'),
+    reviewExercises: require('../lessons/present-perfect-vs-past-simple/review-exercises.json'),
+  },
+  {
+    id: 'conditionals',
+    title: 'Conditionals',
+    summary: 'Describe likely outcomes, imagined situations and unreal past events.',
+    markdown: require('../lessons/conditionals/lesson.md'),
+    images: {},
+    exercises: require('../lessons/conditionals/exercises.json'),
+    reviewExercises: require('../lessons/conditionals/review-exercises.json'),
+  },
+  {
+    id: 'relative-clauses',
+    title: 'Relative Clauses',
+    summary: 'Identify what you mean and add detail with the right punctuation.',
+    markdown: require('../lessons/relative-clauses/lesson.md'),
+    images: {},
+    exercises: require('../lessons/relative-clauses/exercises.json'),
+    reviewExercises: require('../lessons/relative-clauses/review-exercises.json'),
+  },
+];
+
+export function getGrammarLesson(topicId: string) {
+  return grammarLessons.find(lesson => lesson.id === topicId);
+}

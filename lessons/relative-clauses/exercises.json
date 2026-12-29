@@ -1,0 +1,18 @@
+{
+  "medium": [
+    {"id":"rel-m1","prompt":"Choose the relative pronoun for a person: The tutor ___ teaches this class is new.","options":["who","where","whose"],"answer":"who","explanation":"Who can act as the subject of a clause about a person."},
+    {"id":"rel-m2","prompt":"Complete with the possessive relative pronoun: The student ___ essay won the prize thanked her tutor.","answer":"whose","explanation":"Whose connects the student to her essay."},
+    {"id":"rel-m3","prompt":"Choose the word describing a place: This is the room ___ we take our exams.","options":["where","who","whose"],"answer":"where","explanation":"Where introduces what happens in the room."},
+    {"id":"rel-m4","prompt":"Which sentence correctly adds extra information about an already identified library?","options":["The library, which opened in 2018, offers classes.","The library, that opened in 2018, offers classes.","The library which, opened in 2018, offers classes."],"answer":"The library, which opened in 2018, offers classes.","explanation":"A non-defining clause uses which and is set off by commas."},
+    {"id":"rel-m5","prompt":"In 'the report that we read', can that be omitted?","options":["Yes","No"],"answer":"Yes","explanation":"That is the object of read, so it can be omitted in this defining clause."},
+    {"id":"rel-m6","prompt":"Choose the sentence identifying only the students who arrived early.","options":["The students who arrived early found seats.","The students, who arrived early, found seats.","The students whose arrived early found seats."],"answer":"The students who arrived early found seats.","explanation":"A defining clause identifies the relevant students without commas."}
+  ],
+  "hard": [
+    {"id":"rel-h1","prompt":"Which sentence avoids a repeated object?","options":["The article that I cited was recent.","The article that I cited it was recent.","The article which I cited it was recent."],"answer":"The article that I cited was recent.","explanation":"The relative pronoun already represents the object of cited."},
+    {"id":"rel-h2","prompt":"Complete the formal phrase with the object relative pronoun: The participants to ___ we sent the survey responded.","answer":"whom","explanation":"Whom follows the preposition to when referring to people in formal writing."},
+    {"id":"rel-h3","prompt":"Which sentence makes the information about the director supplementary?","options":["Dr Patel, who directs the centre, spoke first.","Dr Patel who directs the centre spoke first.","Dr Patel, that directs the centre, spoke first."],"answer":"Dr Patel, who directs the centre, spoke first.","explanation":"Commas mark the extra information about the named person."},
+    {"id":"rel-h4","prompt":"Complete the formal phrase with which: The process by ___ the data were collected was documented.","answer":"which","explanation":"A preposition can precede which for a thing."},
+    {"id":"rel-h5","prompt":"In 'the committee that approved the plan', can that be omitted without changing the structure?","options":["No","Yes"],"answer":"No","explanation":"That is the subject of approved and must remain."},
+    {"id":"rel-h6","prompt":"Which sentence refers to a particular subset of reports?","options":["The reports that contain errors need revision.","The reports, which contain errors, need revision."],"answer":"The reports that contain errors need revision.","explanation":"The defining clause restricts the meaning to reports containing errors."}
+  ]
+}

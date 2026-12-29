@@ -1,0 +1,18 @@
+{
+  "medium": [
+    {"id":"cond-m1","prompt":"For a general scientific fact, complete the zero conditional: If ice gets warm enough, it ___. Use melt.","answer":"melts","explanation":"The present simple describes a general result."},
+    {"id":"cond-m2","prompt":"If the council approves the plan tomorrow, work ___ next month. Choose the first conditional result.","options":["will begin","would have begun","began"],"answer":"will begin","explanation":"A realistic future condition can take will in the result."},
+    {"id":"cond-m3","prompt":"Imagine the town had a larger budget. If it had more money, it ___ another library. Use build with would.","answer":"would build","explanation":"The second conditional uses would plus the base verb."},
+    {"id":"cond-m4","prompt":"Which condition correctly completes the first conditional? ___, we will review the proposal.","options":["If the team agrees","If the team will agree","If the team had agreed yesterday"],"answer":"If the team agrees","explanation":"Use the present simple for a realistic future condition."},
+    {"id":"cond-m5","prompt":"In a hypothetical statement, complete using formal were: If I ___ the mayor, I would expand the park.","answer":"were","explanation":"Were is standard in formal hypothetical clauses."},
+    {"id":"cond-m6","prompt":"Which phrase means the same as unless the grant arrives?","options":["if the grant does not arrive","if the grant arrives","when the grant arrived"],"answer":"if the grant does not arrive","explanation":"Unless generally introduces a negative condition."}
+  ],
+  "hard": [
+    {"id":"cond-h1","prompt":"The team missed the deadline yesterday. Complete the third conditional: If they had started earlier, they ___ on time. Use finish with would.","answer":"would have finished","explanation":"An imagined past result uses would have plus the past participle."},
+    {"id":"cond-h2","prompt":"The proposal is hypothetical. If the town ___ a larger budget, it would extend the service.","options":["had","has had","will have"],"answer":"had","explanation":"The past form signals a hypothetical present situation."},
+    {"id":"cond-h3","prompt":"Complete the third conditional with the past perfect of submit: If the team ___ the form earlier, it would have qualified.","answer":"had submitted","explanation":"The unreal past condition uses had plus the past participle."},
+    {"id":"cond-h4","prompt":"The policy may reduce traffic, but the result is uncertain. Choose the best result clause: If more residents cycle, traffic ___.","options":["might decrease","must have decreased yesterday","would have decreased yesterday"],"answer":"might decrease","explanation":"Might expresses an uncertain future result."},
+    {"id":"cond-h5","prompt":"Which sentence correctly expresses an unreal past condition and past result?","options":["If the council had acted sooner, it would have saved money.","If the council would have acted sooner, it saved money.","If the council had acted sooner, it will save money yesterday."],"answer":"If the council had acted sooner, it would have saved money.","explanation":"The third conditional pairs past perfect with would have and a participle."},
+    {"id":"cond-h6","prompt":"Rewrite the condition using unless. Complete: The service will close if funding does not arrive. The service will close ___ funding arrives.","answer":"unless","explanation":"Unless funding arrives means if funding does not arrive."}
+  ]
+}

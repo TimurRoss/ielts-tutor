@@ -3,6 +3,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ImageSourcePropType } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { GrammarCatalog } from '../src/grammar-catalog';
 import { BottomNavigation } from '../src/home';
 import { customTopicIcon, topicIcons } from '../src/topic-icons';
 import { Action, Loading, Message } from '../src/ui';
@@ -22,6 +23,7 @@ export default function Vocabulary() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const db = useSQLiteContext();
+  const [tab, setTab] = useState<'vocabulary' | 'grammar'>('vocabulary');
   const [revision, setRevision] = useState(0);
   const result = useVocabularyQuery(useCallback(async () => {
     const [topics, counts] = await Promise.all([getVocabularyTopics(db), listTopicCounts(db)]);
@@ -73,6 +75,13 @@ export default function Vocabulary() {
     setError(undefined);
   }
 
+  function selectTab(value: 'vocabulary' | 'grammar') {
+    setTab(value);
+    setManaging(false);
+    setSearchOpen(false);
+    setQuery('');
+  }
+
   function toggleSearch() {
     setSearchOpen(!searchOpen);
     setQuery('');
@@ -85,9 +94,9 @@ export default function Vocabulary() {
         <Text style={styles.subtitle}>Vocabulary and grammar</Text>
       </View>
       <View style={styles.headerActions}>
-        <Pressable accessibilityRole="button" disabled={busy} onPress={toggleManage} style={styles.manageButton}>
+        {tab === 'vocabulary' && <Pressable accessibilityRole="button" disabled={busy} onPress={toggleManage} style={styles.manageButton}>
           <Text style={styles.manageText}>{managing ? 'Done' : 'Manage'}</Text>
-        </Pressable>
+        </Pressable>}
         {!managing && <Pressable accessibilityRole="button" accessibilityLabel={searchOpen ? 'Close search' : 'Search library'}
           onPress={toggleSearch} style={({ pressed }) => [styles.searchButton, pressed && styles.pressed]}>
           <Icon source={require('../assets/library/search.png')} width={14.64} height={14.64} />
@@ -99,68 +108,72 @@ export default function Vocabulary() {
       {searchOpen && <TextInput accessibilityLabel="Search topics" placeholder="Search topics" autoFocus
         placeholderTextColor="#5D6B82" value={query} onChangeText={setQuery} style={styles.searchInput} />}
       <View style={styles.tabs}>
-        <View accessibilityRole="tab" accessibilityState={{ selected: true }} style={styles.selectedTab}>
-          <Icon source={require('../assets/library/books.png')} width={12} height={12.5} />
-          <Text style={styles.selectedTabText}>Vocabulary</Text>
-        </View>
-        <View accessibilityRole="tab" accessibilityState={{ disabled: true }} style={styles.tab}>
-          <Icon source={require('../assets/library/article.png')} width={13} height={11} />
-          <Text style={styles.tabText}>Grammar topics</Text>
-        </View>
+        <Pressable accessibilityRole="tab" accessibilityState={{ selected: tab === 'vocabulary' }}
+          onPress={() => selectTab('vocabulary')} style={tab === 'vocabulary' ? styles.selectedTab : styles.tab}>
+          <Icon source={require('../assets/library/books.png')} width={12} height={12.5} tintColor={tab === 'vocabulary' ? '#2563EB' : '#5D6B82'} />
+          <Text style={tab === 'vocabulary' ? styles.selectedTabText : styles.tabText}>Vocabulary</Text>
+        </Pressable>
+        <Pressable accessibilityRole="tab" accessibilityState={{ selected: tab === 'grammar' }}
+          onPress={() => selectTab('grammar')} style={tab === 'grammar' ? styles.selectedTab : styles.tab}>
+          <Icon source={require('../assets/library/article.png')} width={13} height={11} tintColor={tab === 'grammar' ? '#2563EB' : '#5D6B82'} />
+          <Text style={tab === 'grammar' ? styles.selectedTabText : styles.tabText}>Grammar topics</Text>
+        </Pressable>
       </View>
-      {managing && <View style={styles.managePanel}>
-        <Text accessibilityRole="header" style={styles.categoryName}>Manage topics</Text>
-        <Text style={styles.wordCount}>Add a vocabulary topic or change the order of the catalog.</Text>
-        <TextInput accessibilityLabel="New topic name" placeholder="New topic name" value={newName}
-          onChangeText={setNewName} editable={!busy} style={styles.searchInput} />
-        <Action label="Add topic" disabled={busy || !newName.trim()} onPress={() => { void addTopic(); }} />
-      </View>}
-      {error && <Message error>{error}</Message>}
-      {!result && <Loading />}
-      {result && 'error' in result && <Message error>Could not load vocabulary topics.</Message>}
-      {result && 'data' in result && filteredTopics.length === 0 && <Message>No topics found.</Message>}
-      <View style={styles.list}>
-        {filteredTopics.map((topic, index) => {
-          const icon = topicIcons[topic.id] ?? customTopicIcon;
-          const count = counts.get(topic.id) ?? 0;
-          if (managing) return <View key={topic.id} style={styles.category}>
-            <View style={[styles.iconTile, { backgroundColor: icon.background }]}>
-              <Icon source={icon.source} width={icon.width} height={icon.height} />
-            </View>
-            <View style={styles.categoryText}>
-              <Text style={styles.categoryName} numberOfLines={2}>{topic.name}</Text>
-              <Text style={styles.wordCount}>{count} {count === 1 ? 'word' : 'words'}</Text>
-            </View>
-            <Pressable accessibilityRole="button" accessibilityLabel={`Move ${topic.name} up`}
-              disabled={busy || index === 0} onPress={() => { void moveTopic(topic.id, 'up'); }}
-              style={[styles.moveButton, (busy || index === 0) && styles.disabled]}>
-              <Text style={styles.manageText}>↑</Text>
-            </Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel={`Move ${topic.name} down`}
-              disabled={busy || index === filteredTopics.length - 1} onPress={() => { void moveTopic(topic.id, 'down'); }}
-              style={[styles.moveButton, (busy || index === filteredTopics.length - 1) && styles.disabled]}>
-              <Text style={styles.manageText}>↓</Text>
-            </Pressable>
-          </View>;
-          return <Pressable key={topic.id} accessibilityRole="button"
-            onPress={() => router.push({ pathname: '/topic/[topicId]', params: { topicId: topic.id } })}
-            style={({ pressed }) => [
-              styles.category,
-              pressed && styles.pressed,
-            ]}>
-            <View style={[styles.iconTile, { backgroundColor: icon.background }]}>
-              <Icon source={icon.source} width={icon.width} height={icon.height} />
-            </View>
-            <View style={styles.categoryText}>
-              <Text style={styles.categoryName} numberOfLines={2}>{topic.name}</Text>
-              {result && 'data' in result && <Text style={styles.wordCount}>{count} {count === 1 ? 'word' : 'words'}</Text>}
-            </View>
-            <View style={styles.caret}>
-              <Icon source={require('../assets/library/caret.png')} width={6.75} height={12.37} />
-            </View>
-          </Pressable>;
-        })}
-      </View>
+      {tab === 'grammar' ? <GrammarCatalog search={query} /> : <>
+        {managing && <View style={styles.managePanel}>
+          <Text accessibilityRole="header" style={styles.categoryName}>Manage topics</Text>
+          <Text style={styles.wordCount}>Add a vocabulary topic or change the order of the catalog.</Text>
+          <TextInput accessibilityLabel="New topic name" placeholder="New topic name" value={newName}
+            onChangeText={setNewName} editable={!busy} style={styles.searchInput} />
+          <Action label="Add topic" disabled={busy || !newName.trim()} onPress={() => { void addTopic(); }} />
+        </View>}
+        {error && <Message error>{error}</Message>}
+        {!result && <Loading />}
+        {result && 'error' in result && <Message error>Could not load vocabulary topics.</Message>}
+        {result && 'data' in result && filteredTopics.length === 0 && <Message>No topics found.</Message>}
+        <View style={styles.list}>
+          {filteredTopics.map((topic, index) => {
+            const icon = topicIcons[topic.id] ?? customTopicIcon;
+            const count = counts.get(topic.id) ?? 0;
+            if (managing) return <View key={topic.id} style={styles.category}>
+              <View style={[styles.iconTile, { backgroundColor: icon.background }]}>
+                <Icon source={icon.source} width={icon.width} height={icon.height} />
+              </View>
+              <View style={styles.categoryText}>
+                <Text style={styles.categoryName} numberOfLines={2}>{topic.name}</Text>
+                <Text style={styles.wordCount}>{count} {count === 1 ? 'word' : 'words'}</Text>
+              </View>
+              <Pressable accessibilityRole="button" accessibilityLabel={`Move ${topic.name} up`}
+                disabled={busy || index === 0} onPress={() => { void moveTopic(topic.id, 'up'); }}
+                style={[styles.moveButton, (busy || index === 0) && styles.disabled]}>
+                <Text style={styles.manageText}>↑</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" accessibilityLabel={`Move ${topic.name} down`}
+                disabled={busy || index === filteredTopics.length - 1} onPress={() => { void moveTopic(topic.id, 'down'); }}
+                style={[styles.moveButton, (busy || index === filteredTopics.length - 1) && styles.disabled]}>
+                <Text style={styles.manageText}>↓</Text>
+              </Pressable>
+            </View>;
+            return <Pressable key={topic.id} accessibilityRole="button"
+              onPress={() => router.push({ pathname: '/topic/[topicId]', params: { topicId: topic.id } })}
+              style={({ pressed }) => [
+                styles.category,
+                pressed && styles.pressed,
+              ]}>
+              <View style={[styles.iconTile, { backgroundColor: icon.background }]}>
+                <Icon source={icon.source} width={icon.width} height={icon.height} />
+              </View>
+              <View style={styles.categoryText}>
+                <Text style={styles.categoryName} numberOfLines={2}>{topic.name}</Text>
+                {result && 'data' in result && <Text style={styles.wordCount}>{count} {count === 1 ? 'word' : 'words'}</Text>}
+              </View>
+              <View style={styles.caret}>
+                <Icon source={require('../assets/library/caret.png')} width={6.75} height={12.37} />
+              </View>
+            </Pressable>;
+          })}
+        </View>
+      </>}
     </ScrollView>
     <BottomNavigation activeTab="Library" onToday={() => router.dismissTo('/')} onReview={() => router.navigate('/review')} onProfile={() => router.replace('/profile')} />
   </View>;

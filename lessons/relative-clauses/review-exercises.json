@@ -1,0 +1,18 @@
+{
+  "medium": [
+    {"id":"rel-rm1","prompt":"Complete with the possessive relative pronoun: The lecturer ___ slides we used teaches geography.","answer":"whose","explanation":"Whose shows that the slides belong to the lecturer."},
+    {"id":"rel-rm2","prompt":"Choose the word: The town ___ I grew up has a large public park.","options":["where","who","whose"],"answer":"where","explanation":"Where refers to the place in which the speaker grew up."},
+    {"id":"rel-rm3","prompt":"Choose the relative pronoun for a thing: The map ___ hangs in the hall is old.","options":["which","who","whose"],"answer":"which","explanation":"Which can be the subject of a relative clause about a thing."},
+    {"id":"rel-rm4","prompt":"Complete with the possessive relative pronoun: The author ___ book we reviewed gave a talk.","answer":"whose","explanation":"Whose connects the author to the book."},
+    {"id":"rel-rm5","prompt":"Which sentence adds supplementary information about a named person?","options":["Maya, who teaches history, spoke first.","Maya that teaches history spoke first.","Maya, that teaches history, spoke first."],"answer":"Maya, who teaches history, spoke first.","explanation":"Commas and who introduce extra information about Maya."},
+    {"id":"rel-rm6","prompt":"In 'the film that we watched', can that be omitted?","options":["Yes","No"],"answer":"Yes","explanation":"That is the object of watched in this defining clause."}
+  ],
+  "hard": [
+    {"id":"rel-rh1","prompt":"Complete with the formal object relative pronoun: The applicant for ___ we arranged an interview arrived early.","answer":"whom","explanation":"Whom follows the preposition for when the referent is a person."},
+    {"id":"rel-rh2","prompt":"Which version adds supplementary information about a particular chart?","options":["Chart 2, which shows housing costs, uses a line graph.","Chart 2, that shows housing costs, uses a line graph."],"answer":"Chart 2, which shows housing costs, uses a line graph.","explanation":"A supplementary clause about a thing uses which with commas."},
+    {"id":"rel-rh3","prompt":"Complete with which after the preposition: The instrument with ___ the readings were taken was calibrated.","answer":"which","explanation":"With which introduces a formal relative clause about an instrument."},
+    {"id":"rel-rh4","prompt":"Which sentence removes the repeated object from the relative clause?","options":["The evidence that we examined was incomplete.","The evidence that we examined it was incomplete.","The evidence which we examined it was incomplete."],"answer":"The evidence that we examined was incomplete.","explanation":"That already represents the object of examined."},
+    {"id":"rel-rh5","prompt":"In 'the factors which influence demand', can which be omitted without changing the structure?","options":["No","Yes"],"answer":"No","explanation":"Which is the subject of influence and must remain."},
+    {"id":"rel-rh6","prompt":"The writer means only the surveys that included children. Which sentence expresses that restriction?","options":["The surveys that included children were analysed separately.","The surveys, which included children, were analysed separately."],"answer":"The surveys that included children were analysed separately.","explanation":"The defining clause restricts the statement to surveys that included children."}
+  ]
+}

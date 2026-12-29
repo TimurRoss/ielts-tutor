@@ -1,0 +1,18 @@
+{
+  "medium": [
+    {"id":"tense-m1","prompt":"The city ___ a new bridge in 2020.","options":["opened","has opened","have opened"],"answer":"opened","explanation":"In 2020 identifies a finished past time."},
+    {"id":"tense-m2","prompt":"The library is open now. It ___ its new reading room.","options":["has just opened","have just opened","did just opened"],"answer":"has just opened","explanation":"The singular subject takes has, and the opening has a present result."},
+    {"id":"tense-m3","prompt":"Complete with the past simple of rise: In 2018, rent ___ by five percent.","answer":"rose","explanation":"Rise has the irregular past form rose."},
+    {"id":"tense-m4","prompt":"We still live here. We ___ here since 2021.","options":["have lived","lived","has lived"],"answer":"have lived","explanation":"The situation began in the past and continues now."},
+    {"id":"tense-m5","prompt":"Complete the question using the past simple of visit: When did you ___ the museum?","answer":"visit","explanation":"After did, use the base form."},
+    {"id":"tense-m6","prompt":"Which sentence introduces an experience without specifying a finished past time?","options":["I have visited several coastal towns.","I visited a coastal town last May.","I visited a coastal town in 2019."],"answer":"I have visited several coastal towns.","explanation":"The present perfect describes experience up to now."}
+  ],
+  "hard": [
+    {"id":"tense-h1","prompt":"The survey was completed in 2019. Participation ___ from 400 to 600 between 2017 and 2019.","options":["increased","has increased","have increased"],"answer":"increased","explanation":"The completed survey and dated interval establish a finished past frame."},
+    {"id":"tense-h2","prompt":"The current project began three years ago and continues today. It ___ several stages since then.","options":["has completed","completed in 2020","have completed"],"answer":"has completed","explanation":"The stages have been completed within a period extending to now."},
+    {"id":"tense-h3","prompt":"Complete with the past participle of undertake: The team has ___ three studies so far.","answer":"undertaken","explanation":"Undertaken is the past participle of undertake."},
+    {"id":"tense-h4","prompt":"Choose the natural sequence for a Speaking answer about experience and a dated example.","options":["I have taught online. I taught a course last summer.","I have taught online last summer. I have taught a course.","I did taught online. I taught a course last summer."],"answer":"I have taught online. I taught a course last summer.","explanation":"Introduce the experience, then locate the example in a finished period."},
+    {"id":"tense-h5","prompt":"A five-year scheme closed in 2022. It ___ for five years.","options":["operated","has operated","have operated"],"answer":"operated","explanation":"The duration belongs to a completed scheme."},
+    {"id":"tense-h6","prompt":"Complete with the present perfect of fall: The rate ___ steadily since the programme began and is still falling.","answer":"has fallen","alternatives":["has been falling"],"explanation":"The decline continues to the present. The continuous form also works here."}
+  ]
+}

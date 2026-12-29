@@ -87,8 +87,10 @@ export function BottomNavigation({ activeTab = 'Today', onToday, onReview, onLib
   </View>;
 }
 
-export default function Home({ dueCount, onLibrary, onProfile, onReview }: {
+export default function Home({ dueCount, grammarTitle, onGrammar, onLibrary, onProfile, onReview }: {
   dueCount?: number;
+  grammarTitle: string;
+  onGrammar?: () => void;
   onLibrary: () => void;
   onProfile: () => void;
   onReview: () => void;
@@ -118,10 +120,10 @@ export default function Home({ dueCount, onLibrary, onProfile, onReview }: {
           <Text style={styles.badgeLabel}>15-MIN GRAMMAR</Text>
         </View>
         <View style={styles.sessionTitleBlock}>
-          <Text accessibilityRole="header" textBreakStrategy="simple" style={styles.sessionTitle}>Present Perfect vs Past Simple</Text>
-          <Text style={styles.sessionSubtitle}>Unit 3 · Grammar</Text>
+          <Text accessibilityRole="header" textBreakStrategy="simple" style={styles.sessionTitle}>{grammarTitle}</Text>
+          <Text style={styles.sessionSubtitle}>Medium · Grammar</Text>
         </View>
-        <Pressable accessibilityRole="button" accessibilityLabel="Start 15-min grammar session" accessibilityState={{ disabled: true }} disabled style={styles.startButton}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Start 15-min grammar session" accessibilityState={{ disabled: !onGrammar }} disabled={!onGrammar} onPress={onGrammar} style={styles.startButton}>
           <View style={styles.buttonIcon}><Icon source={icons.play} width={12.38} height={14.63} /></View>
           <Text style={styles.startLabel}>Start 15-min grammar session</Text>
         </Pressable>
