@@ -71,7 +71,7 @@ export function matchKey(card: Match) {
   return `${card.source}:${card.id}`;
 }
 
-function termKey(term: string) {
+export function termKey(term: string) {
   return term.trim().normalize('NFC').toLowerCase();
 }
 

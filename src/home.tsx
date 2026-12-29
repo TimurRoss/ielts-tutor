@@ -1,6 +1,6 @@
 import { Image, Pressable, ScrollView, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import type { StudyProgress } from './study-progress';
+import type { DailyStudyProgress } from './study-progress-db';
 
 const palette = {
   background: '#F4F5F7',
@@ -91,16 +91,13 @@ export function BottomNavigation({ activeTab = 'Today', onToday, onReview, onLib
 export default function Home({ dueCount, grammarTitle, study, onGrammar, onLibrary, onProfile, onReview }: {
   dueCount?: number;
   grammarTitle: string;
-  study: StudyProgress;
+  study: DailyStudyProgress;
   onGrammar?: () => void;
   onLibrary: () => void;
   onProfile: () => void;
   onReview: () => void;
 }) {
   const insets = useSafeAreaInsets();
-  const studyStatus = study.grammarDone && study.reviewDone ? 'Daily goal complete'
-    : study.grammarDone ? 'Grammar done · Review remaining'
-      : study.reviewDone ? 'Review done · Grammar remaining' : 'Complete grammar and review today';
   return <View style={[styles.screen, { paddingTop: insets.top }]}>
     <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       <View style={styles.header}>
@@ -151,7 +148,11 @@ export default function Home({ dueCount, grammarTitle, study, onGrammar, onLibra
             <Text style={[styles.dayLabel, { color: day.isToday ? palette.blue : palette.muted }]}>{day.name[0]}</Text>
           </View>)}
         </View>
-        <Text style={styles.dailyStatus}>{studyStatus}</Text>
+        <View style={styles.dailyGoals}>
+          <Text style={styles.dailyStatus}>Grammar {study.grammarCount} / {study.targets.grammar}</Text>
+          <Text style={styles.dailyStatus}>Cards reviewed {study.reviewedCount} / {study.targets.cards}</Text>
+        </View>
+        {study.grammarDone && study.reviewDone && <Text style={[styles.dailyStatus, styles.dailyComplete]}>Daily goal complete</Text>}
       </View>
 
       <View style={styles.reviewSection}>
@@ -207,7 +208,9 @@ const styles = StyleSheet.create({
   weekCard: { backgroundColor: palette.white, borderRadius: 18, borderWidth: 1, borderColor: palette.border, padding: 13, minHeight: 101 },
   weekHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   sectionLabel: { ...font, color: palette.text, fontSize: 14, lineHeight: 17, includeFontPadding: false },
-  dailyStatus: { ...font, color: palette.muted, marginTop: 10, fontSize: 12, lineHeight: 16 },
+  dailyGoals: { marginTop: 10, flexDirection: 'row', flexWrap: 'wrap', columnGap: 16, rowGap: 4 },
+  dailyStatus: { ...font, color: palette.muted, fontSize: 12, lineHeight: 16 },
+  dailyComplete: { color: palette.green, marginTop: 4 },
   weekCount: { ...font, color: palette.muted, fontSize: 12, lineHeight: 15, includeFontPadding: false },
   days: { marginTop: 10, flexDirection: 'row', justifyContent: 'space-between' },
   day: { width: 30, alignItems: 'center', gap: 4 },

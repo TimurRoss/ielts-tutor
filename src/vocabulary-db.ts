@@ -37,6 +37,19 @@ export async function initializeVocabulary(db: SQLiteDatabase) {
       completed_on TEXT PRIMARY KEY NOT NULL,
       kind TEXT NOT NULL CHECK (kind IN ('scheduled', 'quick'))
     );
+    CREATE TABLE IF NOT EXISTS vocabulary_reviewed_cards (
+      completed_on TEXT NOT NULL,
+      card_id INTEGER NOT NULL,
+      PRIMARY KEY (completed_on, card_id)
+    );
+    CREATE TABLE IF NOT EXISTS vocabulary_card_examples (
+      card_id INTEGER PRIMARY KEY,
+      example TEXT NOT NULL
+    );
+    CREATE TRIGGER IF NOT EXISTS remove_deleted_card_example
+      AFTER DELETE ON cards BEGIN
+        DELETE FROM vocabulary_card_examples WHERE card_id = OLD.id;
+      END;
     CREATE TRIGGER IF NOT EXISTS remove_deleted_card_review
       AFTER DELETE ON cards BEGIN
         DELETE FROM vocabulary_reviews WHERE card_id = OLD.id;
@@ -109,8 +122,10 @@ export function listQuickVocabularyCards(db: SQLiteDatabase, now = new Date()) {
     SELECT cards.id, cards.term, cards.definition, cards.topic_id AS topicId,
       reviews.due_on AS dueOn, reviews.level AS reviewLevel
     FROM vocabulary_reviews AS reviews JOIN cards ON cards.id = reviews.card_id
-    WHERE reviews.due_on > ? ORDER BY reviews.due_on, cards.id LIMIT 3
-  `, localReviewDay(now));
+    LEFT JOIN vocabulary_reviewed_cards AS studied ON studied.card_id = cards.id AND studied.completed_on = ?
+    WHERE reviews.due_on > ?
+    ORDER BY studied.card_id IS NOT NULL, reviews.due_on, cards.id LIMIT 3
+  `, localReviewDay(now), localReviewDay(now));
 }
 
 export async function countDueVocabularyCards(db: SQLiteDatabase, now = new Date()) {
@@ -128,8 +143,14 @@ export async function markVocabularyCardLearned(db: SQLiteDatabase, cardId: numb
   if (result.changes === 0 && !await getCard(db, cardId)) throw new Error('Card not found.');
 }
 
-function recordCompletedReviewDay(db: SQLiteDatabase, kind: 'scheduled' | 'quick', day: string) {
-  return db.runAsync('INSERT OR IGNORE INTO vocabulary_review_days (completed_on, kind) VALUES (?, ?)', day, kind);
+async function recordCompletedReviewDay(db: SQLiteDatabase, kind: 'scheduled' | 'quick', day: string, cardIds: number[]) {
+  await db.runAsync('INSERT OR IGNORE INTO vocabulary_review_days (completed_on, kind) VALUES (?, ?)', day, kind);
+  const insert = await db.prepareAsync('INSERT OR IGNORE INTO vocabulary_reviewed_cards (completed_on, card_id) VALUES (?, ?)');
+  try {
+    for (const id of cardIds) await insert.executeAsync(day, id);
+  } finally {
+    await insert.finalizeAsync();
+  }
 }
 
 export async function completeQuickVocabularyReview(db: SQLiteDatabase, cardIds: number[], now = new Date()) {
@@ -142,11 +163,11 @@ export async function completeQuickVocabularyReview(db: SQLiteDatabase, cardIds:
       `SELECT COUNT(*) AS count FROM vocabulary_reviews WHERE card_id IN (${placeholders})`, ...cardIds,
     );
     if (result?.count !== cardIds.length) throw new Error('Some cards are no longer available.');
-    await recordCompletedReviewDay(transaction, 'quick', localReviewDay(now));
+    await recordCompletedReviewDay(transaction, 'quick', localReviewDay(now), cardIds);
   });
 }
 
-export async function recordVocabularyReview(db: SQLiteDatabase, cardId: number, correct: boolean, now = new Date(), completesSession = false) {
+export async function recordVocabularyReview(db: SQLiteDatabase, cardId: number, correct: boolean, now = new Date(), completedCardIds?: number[]) {
   await db.withExclusiveTransactionAsync(async (transaction) => {
     const review = await transaction.getFirstAsync<{ level: number }>(
       'SELECT level FROM vocabulary_reviews WHERE card_id = ? AND due_on <= ?', cardId, localReviewDay(now),
@@ -155,7 +176,7 @@ export async function recordVocabularyReview(db: SQLiteDatabase, cardId: number,
     const level = nextReviewLevel(review.level, correct);
     await transaction.runAsync('UPDATE vocabulary_reviews SET due_on = ?, level = ? WHERE card_id = ?',
       dueDateForLevel(now, level), level, cardId);
-    if (completesSession) await recordCompletedReviewDay(transaction, 'scheduled', localReviewDay(now));
+    if (completedCardIds?.length) await recordCompletedReviewDay(transaction, 'scheduled', localReviewDay(now), completedCardIds);
   });
 }
 
@@ -183,12 +204,13 @@ export function listTopicCounts(db: SQLiteDatabase) {
 }
 
 export function getCard(db: SQLiteDatabase, id: number) {
-  return db.getFirstAsync<SavedCard & { topicId: string; topicName: string | null; dueOn: string | null }>(`
+  return db.getFirstAsync<SavedCard & { topicId: string; topicName: string | null; dueOn: string | null; example: string | null }>(`
     SELECT cards.id, cards.term, cards.definition, cards.topic_id AS topicId,
-      topics.name AS topicName, reviews.due_on AS dueOn
+      topics.name AS topicName, reviews.due_on AS dueOn, examples.example
     FROM cards
     LEFT JOIN vocabulary_topics AS topics ON topics.id = cards.topic_id
     LEFT JOIN vocabulary_reviews AS reviews ON reviews.card_id = cards.id
+    LEFT JOIN vocabulary_card_examples AS examples ON examples.card_id = cards.id
     WHERE cards.id = ?
   `,
     id,

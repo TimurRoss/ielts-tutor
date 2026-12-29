@@ -70,6 +70,10 @@ export default function Flashcard() {
         </Text>
         <Text style={styles.body}>{showDefinition ? 'Show term' : 'Reveal definition'}</Text>
       </Pressable>
+      {showDefinition && card.example && <View style={styles.panel}>
+        <Text style={styles.label}>Example</Text>
+        <Text style={styles.body}>{card.example}</Text>
+      </View>}
       {card.dueOn ? <Message>In your review schedule · Due {card.dueOn}</Message> :
         <Action label="Mark as learned" disabled={saving}
           onPress={() => void save(() => markVocabularyCardLearned(db, card.id), 'Could not schedule this card. Try again.')} />}

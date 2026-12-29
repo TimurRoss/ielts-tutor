@@ -7,6 +7,7 @@ import { isGrammarTopicComplete, listGrammarSyllabus } from '../src/grammar-db';
 import { grammarLessons } from '../src/grammar-content';
 import Home from '../src/home';
 import { deriveStudyProgress } from '../src/study-progress';
+import { defaultStreakTargets } from '../src/streak-targets';
 import { getStudyProgress } from '../src/study-progress-db';
 import { useStudyClock } from '../src/use-study-clock';
 
@@ -21,7 +22,9 @@ export default function Today() {
     ? syllabus.data.find(topic => !isGrammarTopicComplete(topic)) ?? syllabus.data.find(topic => topic.recommended) ?? syllabus.data[0]
     : undefined;
   return <Home
-    study={study && 'data' in study ? study.data : deriveStudyProgress([], now)}
+    study={study && 'data' in study ? study.data : {
+      ...deriveStudyProgress([], now), targets: defaultStreakTargets, grammarCount: 0, reviewedCount: 0,
+    }}
     grammarTitle={grammar?.title ?? grammarLessons[0].title}
     onGrammar={grammar ? () => router.push({ pathname: '/grammar-session/[topicId]', params: { topicId: grammar.id, difficulty: 'medium', kind: 'lesson' } }) : undefined}
     dueCount={due && 'data' in due ? due.data : undefined}

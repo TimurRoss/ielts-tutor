@@ -90,7 +90,7 @@ export default function Review() {
       if (quickReview) {
         if (finishing) await completeQuickVocabularyReview(db, queue.map(item => item.id));
       } else {
-        await recordVocabularyReview(db, card.id, correct, new Date(), finishing);
+        await recordVocabularyReview(db, card.id, correct, new Date(), finishing ? queue.map(item => item.id) : undefined);
       }
       if (correct) setCorrectCount(count => count + 1);
       setIndex(current => current + 1);

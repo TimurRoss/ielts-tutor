@@ -7,6 +7,7 @@ import { Suspense, useEffect } from 'react';
 import { View } from 'react-native';
 import { initializeGrammar } from '../src/grammar-db';
 import { restoreDailyReminder } from '../src/reminders';
+import { initializeStreakTargets } from '../src/study-progress-db';
 import { colors, Loading, styles } from '../src/ui';
 import { ReleaseUpdatePrompt, ReleaseUpdateProvider } from '../src/updates';
 import { initializeVocabulary } from '../src/vocabulary-db';
@@ -19,6 +20,7 @@ const repository = repositoryParts.length === 2 ? { owner: repositoryParts[0], n
 async function initializeDatabase(db: SQLiteDatabase) {
   await initializeVocabulary(db);
   await initializeGrammar(db);
+  await initializeStreakTargets(db);
 }
 
 export default function Layout() {
@@ -41,6 +43,7 @@ export default function Layout() {
         }}>
           <Stack.Screen name="index" options={{ headerShown: false }} />
           <Stack.Screen name="review" options={{ headerShown: false }} />
+          <Stack.Screen name="suggested-words/[topicId]" options={{ headerShown: false }} />
           <Stack.Screen name="grammar-session/[topicId]" options={{ headerShown: false }} />
           <Stack.Screen name="library" options={{ headerShown: false }} />
           <Stack.Screen name="profile" options={{ title: 'Profile' }} />
