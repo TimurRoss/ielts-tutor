@@ -19,6 +19,7 @@ const topicNames = [
   'Food',
   'Education',
   'Environment',
+  'Society',
   'Globalization',
   'Health',
   'Crime and Punishment',
@@ -28,7 +29,7 @@ const topicNames = [
 
 export const topics = topicNames.map((name) => ({
   id: name.toLowerCase().replaceAll(' ', '-'),
-  name,
+  name: name === 'Work' ? 'Work and Business' : name,
 }));
 
 export function findTopic(id: string | undefined) {

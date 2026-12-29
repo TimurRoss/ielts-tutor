@@ -11,8 +11,9 @@ name: Home and release settings
 - assertVisible: Minh Anh
 - tapOn: Library
 - assertVisible: Vocabulary
-- assertVisible: Import cards
+- assertVisible: Grammar topics
+- assertVisible: ".*Environment.*"
 - tapOn: Profile
 - tapOn: Settings
 - assertVisible: App updates
-- assertVisible: 'Installed version 0\.2\.0'
+- assertVisible: 'Installed version 0\.2\.1'

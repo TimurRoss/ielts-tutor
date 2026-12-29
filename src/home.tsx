@@ -33,6 +33,11 @@ const icons = {
 
 type Tab = 'Today' | 'Review' | 'Library' | 'Profile';
 
+const libraryNavigationIcons: Partial<Record<Tab, ImageSourcePropType>> = {
+  Today: require('../assets/library/nav-today.png'),
+  Library: require('../assets/library/nav-library.png'),
+};
+
 function Icon({ source, width, height, tintColor }: {
   source: ImageSourcePropType;
   width: number;
@@ -71,7 +76,7 @@ export function BottomNavigation({ activeTab = 'Today', onToday, onLibrary, onPr
           style={styles.navigationItem}
         >
           <View style={styles.navigationIcon}>
-            <Icon source={icons[tab]} width={tab === 'Review' || tab === 'Profile' ? 18.68 : 17.25}
+            <Icon source={(activeTab === 'Library' ? libraryNavigationIcons[tab] : undefined) ?? icons[tab]} width={tab === 'Review' || tab === 'Profile' ? 18.68 : 17.25}
               height={tab === 'Review' ? 15.82 : tab === 'Profile' ? 18.68 : 17.97} tintColor={color} />
           </View>
           <Text style={[styles.navigationLabel, { color: selected ? palette.blue : '#667085', fontWeight: selected ? '400' : '500' }]}>{tab}</Text>

@@ -7,9 +7,8 @@ name: Offline vocabulary import
     clearState: true
 - tapOn: Library
 - assertVisible: Vocabulary
+- tapOn: ".*Environment.*"
 - tapOn: Import cards
-- tapOn: Choose topic
-- tapOn: Daily Routine
 - tapOn:
     id: term-separator
 - eraseText: 3
@@ -66,7 +65,7 @@ name: Offline vocabulary import
 - stopApp
 - launchApp
 - tapOn: Library
-- tapOn: ".*Daily Routine.*"
+- tapOn: ".*Environment.*"
 - assertVisible: 3 cards
 - assertVisible: Routine
 - setAirplaneMode: disabled
