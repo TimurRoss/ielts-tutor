@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "IELTS Tutor",
+    "slug": "ielts-tutor",
+    "version": "0.1.0",
+    "scheme": "ieltstutor",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "platforms": ["android"],
+    "android": {
+      "package": "com.ieltstutor.app",
+      "versionCode": 1
+    },
+    "plugins": ["expo-router", "expo-sqlite"]
+  }
+}

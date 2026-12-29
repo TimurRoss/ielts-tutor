@@ -1,0 +1,70 @@
+# This flow clears app data. Run it on an emulator or a disposable installation.
+appId: com.ieltstutor.app
+name: Offline vocabulary import
+---
+- setAirplaneMode: enabled
+- launchApp:
+    clearState: true
+- assertVisible: Vocabulary
+- tapOn: Import cards
+- tapOn: Choose topic
+- tapOn: Daily Routine
+- tapOn:
+    id: term-separator
+- eraseText: 3
+- inputText: '=>'
+- hideKeyboard
+- tapOn:
+    id: card-separator
+- eraseText: 2
+- inputText: '||'
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: card-text
+    direction: DOWN
+- tapOn:
+    id: card-text
+- setClipboard: "Habit=>A regular practice||broken||Habit=>A regular practice||Habit=>An established pattern"
+- pasteText
+- hideKeyboard
+- scrollUntilVisible:
+    element: Preview import
+    direction: DOWN
+- tapOn: Preview import
+- assertVisible: Fix 1 card before importing.
+- assertNotVisible: Confirm import
+- scrollUntilVisible:
+    element: ".*2\\. broken.*"
+    direction: UP
+- tapOn: ".*2\\. broken.*"
+- setClipboard: "Routine=>A regular sequence"
+- pasteText
+- hideKeyboard
+- scrollUntilVisible:
+    element: Preview import
+    direction: DOWN
+- tapOn: Preview import
+- assertVisible: Review import
+- scrollUntilVisible:
+    element: Remove this card
+    direction: DOWN
+- tapOn:
+    text: Remove this card
+    index: 0
+- scrollUntilVisible:
+    element: Confirm import
+    direction: DOWN
+- tapOn: Confirm import
+- assertVisible: 3 cards
+- tapOn:
+    text: Habit
+    index: 0
+- tapOn: ".*Reveal definition.*"
+- assertVisible: ".*A regular practice.*"
+- stopApp
+- launchApp
+- tapOn: ".*Daily Routine.*"
+- assertVisible: 3 cards
+- assertVisible: Routine
+- setAirplaneMode: disabled

@@ -1,0 +1,19 @@
+.env
+.env.*
+!.env.example
+.aws/
+.codex/
+.agent-deck/
+node_modules/
+__pycache__/
+.expo/
+dist/
+build/
+*.apk
+*.aab
+*.jks
+*.keystore
+local.properties
+
+# Expo generates this directory from app.json.
+/android/
