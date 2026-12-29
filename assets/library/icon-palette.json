@@ -1,0 +1,128 @@
+{
+  "daily-routine": {
+    "width": 19.25,
+    "height": 19.25,
+    "background": "#E8F0FE",
+    "foreground": "#1D4ED8"
+  },
+  "celebrations": {
+    "width": 19.25,
+    "height": 19.25,
+    "background": "#FEF3C7",
+    "foreground": "#B45309"
+  },
+  "relationships-and-friends": {
+    "width": 19.25,
+    "height": 19.25,
+    "background": "#FEE4E2",
+    "foreground": "#B42318"
+  },
+  "animals-and-pets": {
+    "width": 19.25,
+    "height": 19.25,
+    "background": "#E4F4EC",
+    "foreground": "#0E7C5A"
+  },
+  "fashion": {
+    "width": 19.25,
+    "height": 19.25,
+    "background": "#FEE4E2",
+    "foreground": "#B42318"
+  },
+  "weather-and-climate": {
+    "width": 19.25,
+    "height": 19.25,
+    "background": "#FEF3C7",
+    "foreground": "#B45309"
+  },
+  "transport-and-traffic": {
+    "width": 19.25,
+    "height": 19.25,
+    "background": "#E8F0FE",
+    "foreground": "#1D4ED8"
+  },
+  "nature": {
+    "width": 19.25,
+    "height": 19.25,
+    "background": "#E4F4EC",
+    "foreground": "#0E7C5A"
+  },
+  "shopping": {
+    "width": 19.25,
+    "height": 19.25,
+    "background": "#FEF3C7",
+    "foreground": "#B45309"
+  },
+  "sports-and-travel": {
+    "width": 19.25,
+    "height": 19.25,
+    "background": "#E8F0FE",
+    "foreground": "#1D4ED8"
+  },
+  "films": {
+    "width": 19.25,
+    "height": 19.25,
+    "background": "#E9EDF3",
+    "foreground": "#5D6B82"
+  },
+  "music": {
+    "width": 19.25,
+    "height": 19.25,
+    "background": "#FEE4E2",
+    "foreground": "#B42318"
+  },
+  "hobbies": {
+    "width": 19.25,
+    "height": 19.25,
+    "background": "#FEF3C7",
+    "foreground": "#B45309"
+  },
+  "exams": {
+    "width": 19.25,
+    "height": 19.25,
+    "background": "#E8F0FE",
+    "foreground": "#1D4ED8"
+  },
+  "family": {
+    "width": 19.25,
+    "height": 19.25,
+    "background": "#E4F4EC",
+    "foreground": "#0E7C5A"
+  },
+  "food": {
+    "width": 19.25,
+    "height": 19.25,
+    "background": "#FEF3C7",
+    "foreground": "#B45309"
+  },
+  "globalization": {
+    "width": 19.25,
+    "height": 19.25,
+    "background": "#E4F4EC",
+    "foreground": "#0E7C5A"
+  },
+  "crime-and-punishment": {
+    "width": 19.25,
+    "height": 19.25,
+    "background": "#E9EDF3",
+    "foreground": "#5D6B82"
+  },
+  "outer-space": {
+    "width": 19.25,
+    "height": 19.25,
+    "background": "#E8F0FE",
+    "foreground": "#1D4ED8"
+  },
+  "art": {
+    "width": 19.25,
+    "height": 19.25,
+    "background": "#FEE4E2",
+    "foreground": "#B42318"
+  },
+  "custom-folder": {
+    "width": 19.25,
+    "height": 19.25,
+    "background": "#E8F0FE",
+    "foreground": "#1D4ED8"
+  }
+}

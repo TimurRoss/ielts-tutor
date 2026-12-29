@@ -4,21 +4,13 @@ import { useCallback, useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ImageSourcePropType } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomNavigation } from '../src/home';
+import { customTopicIcon, topicIcons } from '../src/topic-icons';
 import { topics } from '../src/topics';
 import { Loading, Message } from '../src/ui';
 import { useVocabularyQuery } from '../src/use-vocabulary-query';
 import { listTopicCounts } from '../src/vocabulary-db';
 
 const featuredTopics = ['environment', 'education', 'technology', 'health', 'work', 'society'];
-
-const topicIcons: Record<string, { source: ImageSourcePropType; width: number; height: number; background: string }> = {
-  environment: { source: require('../assets/library/environment.png'), width: 16.5, height: 16.5, background: '#E4F4EC' },
-  education: { source: require('../assets/library/education.png'), width: 22, height: 19.25, background: '#E8F0FE' },
-  technology: { source: require('../assets/library/technology.png'), width: 19.25, height: 19.25, background: '#FEF3C7' },
-  health: { source: require('../assets/library/health.png'), width: 19.26, height: 16.5, background: '#FEE4E2' },
-  work: { source: require('../assets/library/work.png'), width: 17.88, height: 16.5, background: '#E8F0FE' },
-  society: { source: require('../assets/library/society.png'), width: 20.63, height: 15.15, background: '#E4F4EC' },
-};
 
 const orderedTopics = [
   ...featuredTopics.flatMap(id => topics.filter(topic => topic.id === id)),
@@ -79,7 +71,7 @@ export default function Vocabulary() {
       {filteredTopics.length === 0 && <Message>No topics found.</Message>}
       <View style={styles.list}>
         {filteredTopics.map((topic, index) => {
-          const icon = topicIcons[topic.id];
+          const icon = topicIcons[topic.id] ?? customTopicIcon;
           const count = counts.get(topic.id) ?? 0;
           return <Pressable key={topic.id} accessibilityRole="button"
             onPress={() => router.push({ pathname: '/topic/[topicId]', params: { topicId: topic.id } })}
@@ -88,9 +80,8 @@ export default function Vocabulary() {
               !query.trim() && index === featuredTopics.length && styles.catalogContinuation,
               pressed && styles.pressed,
             ]}>
-            <View style={[styles.iconTile, { backgroundColor: icon?.background ?? '#E8F0FE' }]}>
-              {icon ? <Icon source={icon.source} width={icon.width} height={icon.height} /> :
-                <Icon source={require('../assets/library/books.png')} width={16} height={16} />}
+            <View style={[styles.iconTile, { backgroundColor: icon.background }]}>
+              <Icon source={icon.source} width={icon.width} height={icon.height} />
             </View>
             <View style={styles.categoryText}>
               <Text style={styles.categoryName}>{topic.name}</Text>
