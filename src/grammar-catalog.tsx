@@ -87,7 +87,12 @@ export function GrammarCatalog({ search }: { search: string }) {
     <View style={local.pathHeader}>
       <Text accessibilityRole="header" style={local.pathTitle}>Grammar path</Text>
       {upcoming.length > 1 && (editing || !query) && <Pressable accessibilityRole="button" disabled={busy}
-        onPress={() => { setEditing(value => !value); setSaved(false); setError(false); setSelectedId(undefined); }}
+        onPress={() => {
+          if (!editing) setSaved(false);
+          setEditing(value => !value);
+          setError(false);
+          setSelectedId(undefined);
+        }}
         style={local.orderButton}>
         <Text style={local.link}>{editing ? 'Done' : '↕ Edit order'}</Text>
       </Pressable>}
