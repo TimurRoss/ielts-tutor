@@ -1,5 +1,16 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 import type { CardText, SavedCard } from './card-import';
+import { dueDateForLevel, localReviewDay, nextReviewLevel } from './review';
+import { topics } from './topics';
+
+export type VocabularyTopic = { id: string; name: string };
+export type VocabularyCard = SavedCard & { topicId: string; dueOn: string; reviewLevel: number };
+
+const featuredTopicIds = ['environment', 'education', 'technology', 'health', 'work', 'society'];
+const initialTopics = [
+  ...featuredTopicIds.flatMap(id => topics.filter(topic => topic.id === id)),
+  ...topics.filter(topic => !featuredTopicIds.includes(topic.id)),
+];
 
 export async function initializeVocabulary(db: SQLiteDatabase) {
   await db.execAsync(`
@@ -11,7 +22,119 @@ export async function initializeVocabulary(db: SQLiteDatabase) {
       definition TEXT NOT NULL
     );
     CREATE INDEX IF NOT EXISTS cards_topic_id ON cards (topic_id, id);
+    CREATE TABLE IF NOT EXISTS vocabulary_topics (
+      id TEXT PRIMARY KEY NOT NULL,
+      name TEXT NOT NULL COLLATE NOCASE UNIQUE,
+      position INTEGER NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS vocabulary_reviews (
+      card_id INTEGER PRIMARY KEY,
+      due_on TEXT NOT NULL,
+      level INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS vocabulary_reviews_due_on ON vocabulary_reviews (due_on, card_id);
+    CREATE TRIGGER IF NOT EXISTS remove_deleted_card_review
+      AFTER DELETE ON cards BEGIN
+        DELETE FROM vocabulary_reviews WHERE card_id = OLD.id;
+      END;
   `);
+  await db.withExclusiveTransactionAsync(async (transaction) => {
+    for (const { id, name } of initialTopics) {
+      await transaction.runAsync(`
+        INSERT OR IGNORE INTO vocabulary_topics (id, name, position)
+        VALUES (?, ?, (SELECT COALESCE(MAX(position), -1) + 1 FROM vocabulary_topics))
+      `, id, name);
+    }
+  });
+}
+
+export function getVocabularyTopics(db: SQLiteDatabase) {
+  return db.getAllAsync<VocabularyTopic>('SELECT id, name FROM vocabulary_topics ORDER BY position, id');
+}
+
+export function getVocabularyTopic(db: SQLiteDatabase, id: string) {
+  return db.getFirstAsync<VocabularyTopic>('SELECT id, name FROM vocabulary_topics WHERE id = ?', id);
+}
+
+export async function createVocabularyTopic(db: SQLiteDatabase, name: string): Promise<VocabularyTopic> {
+  const trimmed = name.trim().replace(/\s+/gu, ' ');
+  if (!trimmed) throw new Error('Enter a topic name.');
+  if (trimmed.length > 80) throw new Error('Use 80 characters or fewer for the topic name.');
+  let id = '';
+  await db.withExclusiveTransactionAsync(async (transaction) => {
+    const existing = await transaction.getFirstAsync<{ id: string }>(
+      'SELECT id FROM vocabulary_topics WHERE name = ?', trimmed,
+    );
+    if (existing) throw new Error('A topic with this name already exists.');
+    const random = await transaction.getFirstAsync<{ id: string }>("SELECT 'custom-' || lower(hex(randomblob(16))) AS id");
+    if (!random) throw new Error('Could not create this topic.');
+    id = random.id;
+    await transaction.runAsync(`
+      INSERT INTO vocabulary_topics (id, name, position)
+      VALUES (?, ?, (SELECT COALESCE(MAX(position), -1) + 1 FROM vocabulary_topics))
+    `, id, trimmed);
+  });
+  return { id, name: trimmed };
+}
+
+export async function moveVocabularyTopic(db: SQLiteDatabase, id: string, direction: 'up' | 'down') {
+  await db.withExclusiveTransactionAsync(async (transaction) => {
+    const catalog = await transaction.getAllAsync<{ id: string; position: number }>(
+      'SELECT id, position FROM vocabulary_topics ORDER BY position, id',
+    );
+    const index = catalog.findIndex(topic => topic.id === id);
+    if (index < 0) throw new Error('Topic not found.');
+    const neighbor = catalog[index + (direction === 'up' ? -1 : 1)];
+    if (!neighbor) return;
+    await transaction.runAsync('UPDATE vocabulary_topics SET position = ? WHERE id = ?', neighbor.position, id);
+    await transaction.runAsync('UPDATE vocabulary_topics SET position = ? WHERE id = ?', catalog[index].position, neighbor.id);
+  });
+}
+
+export function listDueVocabularyCards(db: SQLiteDatabase, now = new Date()) {
+  return db.getAllAsync<VocabularyCard>(`
+    SELECT cards.id, cards.term, cards.definition, cards.topic_id AS topicId,
+      reviews.due_on AS dueOn, reviews.level AS reviewLevel
+    FROM vocabulary_reviews AS reviews JOIN cards ON cards.id = reviews.card_id
+    WHERE reviews.due_on <= ? ORDER BY reviews.due_on, cards.id
+  `, localReviewDay(now));
+}
+
+export async function countDueVocabularyCards(db: SQLiteDatabase, now = new Date()) {
+  const result = await db.getFirstAsync<{ count: number }>(
+    'SELECT COUNT(*) AS count FROM vocabulary_reviews WHERE due_on <= ?', localReviewDay(now),
+  );
+  return result?.count ?? 0;
+}
+
+export async function markVocabularyCardLearned(db: SQLiteDatabase, cardId: number, now = new Date()) {
+  const result = await db.runAsync(`
+    INSERT OR IGNORE INTO vocabulary_reviews (card_id, due_on, level)
+    SELECT id, ?, 0 FROM cards WHERE id = ?
+  `, dueDateForLevel(now, 0), cardId);
+  if (result.changes === 0 && !await getCard(db, cardId)) throw new Error('Card not found.');
+}
+
+export async function recordVocabularyReview(db: SQLiteDatabase, cardId: number, correct: boolean, now = new Date()) {
+  await db.withExclusiveTransactionAsync(async (transaction) => {
+    const review = await transaction.getFirstAsync<{ level: number }>(
+      'SELECT level FROM vocabulary_reviews WHERE card_id = ? AND due_on <= ?', cardId, localReviewDay(now),
+    );
+    if (!review) throw new Error('This card is no longer due.');
+    const level = nextReviewLevel(review.level, correct);
+    await transaction.runAsync('UPDATE vocabulary_reviews SET due_on = ?, level = ? WHERE card_id = ?',
+      dueDateForLevel(now, level), level, cardId);
+  });
+}
+
+export async function updateVocabularyCard(db: SQLiteDatabase, original: SavedCard, card: CardText) {
+  const term = card.term.trim();
+  const definition = card.definition.trim();
+  if (!term || !definition) throw new Error('Enter a term and a definition.');
+  const result = await db.runAsync(`
+    UPDATE cards SET term = ?, definition = ? WHERE id = ? AND term = ? AND definition = ?
+  `, term, definition, original.id, original.term, original.definition);
+  if (!result.changes) throw new Error('This card changed. Reopen it and try again.');
 }
 
 export function listCards(db: SQLiteDatabase, topicId: string) {
@@ -28,8 +151,14 @@ export function listTopicCounts(db: SQLiteDatabase) {
 }
 
 export function getCard(db: SQLiteDatabase, id: number) {
-  return db.getFirstAsync<SavedCard & { topicId: string }>(
-    'SELECT id, term, definition, topic_id AS topicId FROM cards WHERE id = ?',
+  return db.getFirstAsync<SavedCard & { topicId: string; topicName: string | null; dueOn: string | null }>(`
+    SELECT cards.id, cards.term, cards.definition, cards.topic_id AS topicId,
+      topics.name AS topicName, reviews.due_on AS dueOn
+    FROM cards
+    LEFT JOIN vocabulary_topics AS topics ON topics.id = cards.topic_id
+    LEFT JOIN vocabulary_reviews AS reviews ON reviews.card_id = cards.id
+    WHERE cards.id = ?
+  `,
     id,
   );
 }

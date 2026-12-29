@@ -1,6 +1,6 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import type { ComponentRef } from 'react';
 import {
   Keyboard, Modal, Pressable, ScrollView, Text, TextInput, View,
@@ -11,15 +11,18 @@ import {
   matchKey, normalizeLineEndings, parseCards,
 } from '../src/card-import';
 import type { ImportEntry, SavedCard } from '../src/card-import';
-import { findTopic, topics } from '../src/topics';
 import { Action, cardCount, colors, Message, styles } from '../src/ui';
-import { listCards, saveImport } from '../src/vocabulary-db';
+import { useVocabularyQuery } from '../src/use-vocabulary-query';
+import { getVocabularyTopics, listCards, saveImport } from '../src/vocabulary-db';
 
 export default function ImportCards() {
   const params = useLocalSearchParams<{ topicId?: string }>();
   const db = useSQLiteContext();
   const router = useRouter();
-  const [topicId, setTopicId] = useState(findTopic(params.topicId)?.id);
+  const [topicId, setTopicId] = useState(params.topicId);
+  const topicResult = useVocabularyQuery(useCallback(() => getVocabularyTopics(db), [db]));
+  const topics = topicResult && 'data' in topicResult ? topicResult.data : [];
+  const topic = topics.find((item) => item.id === topicId);
   const [choosingTopic, setChoosingTopic] = useState(false);
   const [source, setSource] = useState('');
   const [termSeparator, setTermSeparator] = useState(defaultTermSeparator);
@@ -64,7 +67,7 @@ export default function ImportCards() {
       setMessage('Paste at least one card to preview.');
       return;
     }
-    if (!topicId) {
+    if (!topicId || !topic) {
       setMessage('Choose a topic for these cards.');
       return;
     }
@@ -112,7 +115,7 @@ export default function ImportCards() {
       {snapshot === null ? <>
         <View style={styles.panel}>
           <Text style={styles.section}>Destination</Text>
-          <Action label={findTopic(topicId)?.name ?? 'Choose topic'} secondary disabled={busy} onPress={() => {
+          <Action label={topic?.name ?? 'Choose topic'} secondary disabled={busy} onPress={() => {
             Keyboard.dismiss();
             setChoosingTopic(true);
           }} />
@@ -170,7 +173,7 @@ export default function ImportCards() {
         <Action label={busy ? 'Loading preview…' : 'Preview import'} disabled={busy} onPress={() => { void preview(); }} />
       </> : <>
         <Text accessibilityRole="header" style={styles.title}>Review import</Text>
-        <Text style={styles.body}>{cardCount(incoming.length)} to add to {findTopic(topicId)?.name}.</Text>
+        <Text style={styles.body}>{cardCount(incoming.length)} to add to {topic?.name}.</Text>
         {removals.length > 0 && <Message>{cardCount(removals.length)} will be removed from the selected topic.</Message>}
         {groups.map((group) => <View key={group.key} style={[styles.panel, { borderColor: colors.warning }]}>
           <Text style={[styles.section, { color: colors.warning }]}>Matching term</Text>
@@ -209,6 +212,7 @@ export default function ImportCards() {
         <ScrollView contentContainerStyle={styles.content}>
           <Text accessibilityRole="header" style={styles.title}>Choose a topic</Text>
           <Action label="Cancel" secondary onPress={() => setChoosingTopic(false)} />
+          {topicResult && 'error' in topicResult && <Message error>Could not load topics.</Message>}
           <View style={[styles.panel, { paddingVertical: 2, gap: 0 }]}>
             {topics.map((topic, index) => <Pressable
               key={topic.id}

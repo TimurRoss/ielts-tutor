@@ -8,7 +8,7 @@ name: Home and release settings
 - tapOn: Start 15-min grammar session
 - assertVisible: Minh Anh
 - tapOn: Review flashcards
-- assertVisible: Minh Anh
+- assertVisible: Review Words
 - tapOn: Library
 - assertVisible: Vocabulary
 - assertVisible: Grammar topics
@@ -16,4 +16,4 @@ name: Home and release settings
 - tapOn: Profile
 - tapOn: Settings
 - assertVisible: App updates
-- assertVisible: 'Installed version 0\.2\.1'
+- assertVisible: 'Installed version 0\.3\.0'

@@ -32,6 +32,7 @@ export default function Layout() {
           headerShadowVisible: false,
         }}>
           <Stack.Screen name="index" options={{ headerShown: false }} />
+          <Stack.Screen name="review" options={{ headerShown: false }} />
           <Stack.Screen name="library" options={{ headerShown: false }} />
           <Stack.Screen name="profile" options={{ title: 'Profile' }} />
           <Stack.Screen name="settings" options={{ title: 'Settings' }} />

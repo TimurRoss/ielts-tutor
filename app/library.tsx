@@ -5,17 +5,9 @@ import { Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type I
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomNavigation } from '../src/home';
 import { customTopicIcon, topicIcons } from '../src/topic-icons';
-import { topics } from '../src/topics';
-import { Loading, Message } from '../src/ui';
+import { Action, Loading, Message } from '../src/ui';
 import { useVocabularyQuery } from '../src/use-vocabulary-query';
-import { listTopicCounts } from '../src/vocabulary-db';
-
-const featuredTopics = ['environment', 'education', 'technology', 'health', 'work', 'society'];
-
-const orderedTopics = [
-  ...featuredTopics.flatMap(id => topics.filter(topic => topic.id === id)),
-  ...topics.filter(topic => !featuredTopics.includes(topic.id)),
-];
+import { createVocabularyTopic, getVocabularyTopics, listTopicCounts, moveVocabularyTopic } from '../src/vocabulary-db';
 
 function Icon({ source, width, height, tintColor }: {
   source: ImageSourcePropType;
@@ -30,11 +22,56 @@ export default function Vocabulary() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const db = useSQLiteContext();
-  const result = useVocabularyQuery(useCallback(() => listTopicCounts(db), [db]));
-  const counts = new Map(result && 'data' in result ? result.data.map(({ topicId, count }) => [topicId, count]) : []);
+  const [revision, setRevision] = useState(0);
+  const result = useVocabularyQuery(useCallback(async () => {
+    const [topics, counts] = await Promise.all([getVocabularyTopics(db), listTopicCounts(db)]);
+    return { topics, counts };
+  }, [db, revision]));
+  const topics = result && 'data' in result ? result.data.topics : [];
+  const counts = new Map(result && 'data' in result ? result.data.counts.map(({ topicId, count }) => [topicId, count]) : []);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState('');
-  const filteredTopics = orderedTopics.filter(topic => topic.name.toLowerCase().includes(query.trim().toLowerCase()));
+  const [managing, setManaging] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
+  const filteredTopics = topics.filter(topic => topic.name.toLowerCase().includes(query.trim().toLowerCase()));
+
+  async function addTopic() {
+    if (busy || !newName.trim()) return;
+    setBusy(true);
+    setError(undefined);
+    try {
+      await createVocabularyTopic(db, newName.trim());
+      setNewName('');
+      setRevision(value => value + 1);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Could not create the topic.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function moveTopic(id: string, direction: 'up' | 'down') {
+    if (busy) return;
+    setBusy(true);
+    setError(undefined);
+    try {
+      await moveVocabularyTopic(db, id, direction);
+      setRevision(value => value + 1);
+    } catch {
+      setError('Could not move the topic. Try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function toggleManage() {
+    setManaging(value => !value);
+    setSearchOpen(false);
+    setQuery('');
+    setError(undefined);
+  }
 
   function toggleSearch() {
     setSearchOpen(!searchOpen);
@@ -47,10 +84,15 @@ export default function Vocabulary() {
         <Text accessibilityRole="header" style={styles.title}>Library</Text>
         <Text style={styles.subtitle}>Vocabulary and grammar</Text>
       </View>
-      <Pressable accessibilityRole="button" accessibilityLabel={searchOpen ? 'Close search' : 'Search library'}
-        onPress={toggleSearch} style={({ pressed }) => [styles.searchButton, pressed && styles.pressed]}>
-        <Icon source={require('../assets/library/search.png')} width={14.64} height={14.64} />
-      </Pressable>
+      <View style={styles.headerActions}>
+        <Pressable accessibilityRole="button" disabled={busy} onPress={toggleManage} style={styles.manageButton}>
+          <Text style={styles.manageText}>{managing ? 'Done' : 'Manage'}</Text>
+        </Pressable>
+        {!managing && <Pressable accessibilityRole="button" accessibilityLabel={searchOpen ? 'Close search' : 'Search library'}
+          onPress={toggleSearch} style={({ pressed }) => [styles.searchButton, pressed && styles.pressed]}>
+          <Icon source={require('../assets/library/search.png')} width={14.64} height={14.64} />
+        </Pressable>}
+      </View>
     </View>
     <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}>
@@ -66,25 +108,51 @@ export default function Vocabulary() {
           <Text style={styles.tabText}>Grammar topics</Text>
         </View>
       </View>
+      {managing && <View style={styles.managePanel}>
+        <Text accessibilityRole="header" style={styles.categoryName}>Manage topics</Text>
+        <Text style={styles.wordCount}>Add a vocabulary topic or change the order of the catalog.</Text>
+        <TextInput accessibilityLabel="New topic name" placeholder="New topic name" value={newName}
+          onChangeText={setNewName} editable={!busy} style={styles.searchInput} />
+        <Action label="Add topic" disabled={busy || !newName.trim()} onPress={() => { void addTopic(); }} />
+      </View>}
+      {error && <Message error>{error}</Message>}
       {!result && <Loading />}
-      {result && 'error' in result && <Message error>Could not load card counts.</Message>}
-      {filteredTopics.length === 0 && <Message>No topics found.</Message>}
+      {result && 'error' in result && <Message error>Could not load vocabulary topics.</Message>}
+      {result && 'data' in result && filteredTopics.length === 0 && <Message>No topics found.</Message>}
       <View style={styles.list}>
         {filteredTopics.map((topic, index) => {
           const icon = topicIcons[topic.id] ?? customTopicIcon;
           const count = counts.get(topic.id) ?? 0;
+          if (managing) return <View key={topic.id} style={styles.category}>
+            <View style={[styles.iconTile, { backgroundColor: icon.background }]}>
+              <Icon source={icon.source} width={icon.width} height={icon.height} />
+            </View>
+            <View style={styles.categoryText}>
+              <Text style={styles.categoryName} numberOfLines={2}>{topic.name}</Text>
+              <Text style={styles.wordCount}>{count} {count === 1 ? 'word' : 'words'}</Text>
+            </View>
+            <Pressable accessibilityRole="button" accessibilityLabel={`Move ${topic.name} up`}
+              disabled={busy || index === 0} onPress={() => { void moveTopic(topic.id, 'up'); }}
+              style={[styles.moveButton, (busy || index === 0) && styles.disabled]}>
+              <Text style={styles.manageText}>↑</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel={`Move ${topic.name} down`}
+              disabled={busy || index === filteredTopics.length - 1} onPress={() => { void moveTopic(topic.id, 'down'); }}
+              style={[styles.moveButton, (busy || index === filteredTopics.length - 1) && styles.disabled]}>
+              <Text style={styles.manageText}>↓</Text>
+            </Pressable>
+          </View>;
           return <Pressable key={topic.id} accessibilityRole="button"
             onPress={() => router.push({ pathname: '/topic/[topicId]', params: { topicId: topic.id } })}
             style={({ pressed }) => [
               styles.category,
-              !query.trim() && index === featuredTopics.length && styles.catalogContinuation,
               pressed && styles.pressed,
             ]}>
             <View style={[styles.iconTile, { backgroundColor: icon.background }]}>
               <Icon source={icon.source} width={icon.width} height={icon.height} />
             </View>
             <View style={styles.categoryText}>
-              <Text style={styles.categoryName}>{topic.name}</Text>
+              <Text style={styles.categoryName} numberOfLines={2}>{topic.name}</Text>
               {result && 'data' in result && <Text style={styles.wordCount}>{count} {count === 1 ? 'word' : 'words'}</Text>}
             </View>
             <View style={styles.caret}>
@@ -94,7 +162,7 @@ export default function Vocabulary() {
         })}
       </View>
     </ScrollView>
-    <BottomNavigation activeTab="Library" onToday={() => router.dismissTo('/')} onProfile={() => router.replace('/profile')} />
+    <BottomNavigation activeTab="Library" onToday={() => router.dismissTo('/')} onReview={() => router.navigate('/review')} onProfile={() => router.replace('/profile')} />
   </View>;
 }
 
@@ -104,6 +172,12 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#F4F5F7' },
   header: { height: 52, paddingHorizontal: 20, paddingTop: 8, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   titleBlock: { gap: 2 },
+  headerActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  manageButton: { minHeight: 40, paddingHorizontal: 10, justifyContent: 'center' },
+  manageText: { ...font, color: '#1D4ED8', fontSize: 14, fontWeight: '600' },
+  managePanel: { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E4E7EC', borderRadius: 18, padding: 14, gap: 10 },
+  moveButton: { width: 40, height: 44, alignItems: 'center', justifyContent: 'center', backgroundColor: '#E9F0FF', borderRadius: 12 },
+  disabled: { opacity: 0.4 },
   title: { ...font, color: '#101828', fontSize: 22, lineHeight: 27, fontWeight: '700' },
   subtitle: { ...font, color: '#5D6B82', fontSize: 12, lineHeight: 15 },
   searchButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E4E7EC', alignItems: 'center', justifyContent: 'center' },
@@ -117,7 +191,6 @@ const styles = StyleSheet.create({
   tabText: { ...font, color: '#5D6B82', fontSize: 13, lineHeight: 16, fontWeight: '500' },
   list: { gap: 10 },
   category: { height: 72, borderRadius: 18, borderWidth: 1, borderColor: '#E4E7EC', backgroundColor: '#FFFFFF', paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  catalogContinuation: { marginTop: 70 },
   iconTile: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   categoryText: { flex: 1, gap: 2 },
   categoryName: { ...font, color: '#101828', fontSize: 15, lineHeight: 18 },

@@ -52,14 +52,15 @@ function Icon({ source, width, height, tintColor }: {
   />;
 }
 
-export function BottomNavigation({ activeTab = 'Today', onToday, onLibrary, onProfile }: {
+export function BottomNavigation({ activeTab = 'Today', onToday, onReview, onLibrary, onProfile }: {
   activeTab?: Tab;
   onToday?: () => void;
+  onReview?: () => void;
   onLibrary?: () => void;
   onProfile?: () => void;
 }) {
   const insets = useSafeAreaInsets();
-  const actions = { Today: onToday, Review: undefined, Library: onLibrary, Profile: onProfile };
+  const actions = { Today: onToday, Review: onReview, Library: onLibrary, Profile: onProfile };
   const tabs: Tab[] = ['Today', 'Review', 'Library', 'Profile'];
   return <View style={[styles.navigation, { paddingBottom: insets.bottom }]}>
     <View style={styles.navigationItems}>
@@ -70,8 +71,8 @@ export function BottomNavigation({ activeTab = 'Today', onToday, onLibrary, onPr
           key={tab}
           accessibilityRole="tab"
           accessibilityLabel={tab}
-          accessibilityState={{ selected, disabled: tab === 'Review' }}
-          disabled={tab === 'Review'}
+          accessibilityState={{ selected, disabled: !actions[tab] && !selected }}
+          disabled={!actions[tab] && !selected}
           onPress={actions[tab]}
           style={styles.navigationItem}
         >
@@ -86,7 +87,12 @@ export function BottomNavigation({ activeTab = 'Today', onToday, onLibrary, onPr
   </View>;
 }
 
-export default function Home({ onLibrary, onProfile }: { onLibrary: () => void; onProfile: () => void }) {
+export default function Home({ dueCount, onLibrary, onProfile, onReview }: {
+  dueCount?: number;
+  onLibrary: () => void;
+  onProfile: () => void;
+  onReview: () => void;
+}) {
   const insets = useSafeAreaInsets();
   return <View style={[styles.screen, { paddingTop: insets.top }]}>
     <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -140,33 +146,27 @@ export default function Home({ onLibrary, onProfile }: { onLibrary: () => void; 
       <View style={styles.reviewSection}>
         <View style={styles.reviewHeading}>
           <Text accessibilityRole="header" style={styles.sectionLabel}>Review Words</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel="Open queue" accessibilityState={{ disabled: true }} disabled><Text style={styles.queueLabel}>Open queue</Text></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="Open queue" onPress={onReview}><Text style={styles.queueLabel}>Open queue</Text></Pressable>
         </View>
         <View style={styles.reviewCard}>
           <View style={styles.reviewRow}>
             <View style={styles.iconTile}>
               <Icon source={icons.cards} width={17.88} height={15.12} />
             </View>
-            <Text style={styles.reviewTitle}>18 words due today</Text>
+            <Text style={styles.reviewTitle}>{dueCount === undefined ? 'Flashcard review' : `${dueCount} ${dueCount === 1 ? 'word' : 'words'} due today`}</Text>
           </View>
-          <View style={styles.sources}>
-            <View style={styles.sourceChip}>
-              <View style={[styles.sourceDot, { backgroundColor: palette.blue }]} />
-              <Text style={styles.sourceLabel}>Session mistakes 11</Text>
-            </View>
-            <View style={styles.sourceChip}>
-              <View style={[styles.sourceDot, { backgroundColor: '#0E9F6E' }]} />
-              <Text style={styles.sourceLabel}>Quizlet deck 7</Text>
-            </View>
-          </View>
-          <Pressable accessibilityRole="button" accessibilityLabel="Review flashcards" accessibilityState={{ disabled: true }} disabled style={styles.reviewButton}>
+
+          <Text style={styles.reviewNote}>{dueCount === 0
+            ? 'Mark a card as learned to schedule it.'
+            : 'Includes cards from previous days.'}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Review flashcards" onPress={onReview} style={styles.reviewButton}>
             <View style={styles.buttonIcon}><Icon source={icons.reviewButton} width={14.62} height={12.38} /></View>
             <Text style={styles.reviewButtonLabel}>Review flashcards</Text>
           </Pressable>
         </View>
       </View>
     </ScrollView>
-    <BottomNavigation onLibrary={onLibrary} onProfile={onProfile} />
+    <BottomNavigation onReview={onReview} onLibrary={onLibrary} onProfile={onProfile} />
   </View>;
 }
 
@@ -212,10 +212,7 @@ const styles = StyleSheet.create({
   reviewRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   iconTile: { width: 44, height: 44, borderRadius: 14, backgroundColor: palette.greenLight, alignItems: 'center', justifyContent: 'center' },
   reviewTitle: { ...font, color: palette.text, fontSize: 15, lineHeight: 18, includeFontPadding: false },
-  sources: { marginTop: 12, flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  sourceChip: { height: 28, paddingHorizontal: 10, gap: 6, borderRadius: 8, backgroundColor: palette.background, flexDirection: 'row', alignItems: 'center' },
-  sourceDot: { width: 8, height: 8, borderRadius: 4 },
-  sourceLabel: { ...font, color: '#344054', fontSize: 11, lineHeight: 13, fontWeight: '500', includeFontPadding: false },
+  reviewNote: { ...font, color: palette.muted, marginTop: 12, fontSize: 12, lineHeight: 16 },
   reviewButton: { marginTop: 12, minHeight: 46, borderRadius: 14, borderWidth: 1, borderColor: '#B9D2FB', backgroundColor: palette.softBlue, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   reviewButtonLabel: { ...font, color: palette.blueText, fontSize: 15, lineHeight: 18, includeFontPadding: false },
   navigation: { backgroundColor: palette.white, borderTopWidth: 1, borderColor: palette.border },

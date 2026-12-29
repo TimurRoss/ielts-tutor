@@ -31,7 +31,3 @@ export const topics = topicNames.map((name) => ({
   id: name.toLowerCase().replaceAll(' ', '-'),
   name: name === 'Work' ? 'Work and Business' : name,
 }));
-
-export function findTopic(id: string | undefined) {
-  return topics.find((topic) => topic.id === id);
-}

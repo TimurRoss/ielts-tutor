@@ -27,6 +27,7 @@ export default function Profile() {
     <BottomNavigation
       activeTab="Profile"
       onToday={() => router.dismissTo('/')}
+      onReview={() => router.replace('/review')}
       onLibrary={() => router.replace('/library')}
     />
   </View>;
