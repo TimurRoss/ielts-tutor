@@ -1,0 +1,18 @@
+appId: com.ieltstutor.app
+name: Home and release settings
+---
+- launchApp
+- assertVisible: Minh Anh
+- assertVisible: Start 15-min grammar session
+- assertVisible: Review flashcards
+- tapOn: Start 15-min grammar session
+- assertVisible: Minh Anh
+- tapOn: Review flashcards
+- assertVisible: Minh Anh
+- tapOn: Library
+- assertVisible: Vocabulary
+- assertVisible: Import cards
+- tapOn: Profile
+- tapOn: Settings
+- assertVisible: App updates
+- assertVisible: 'Installed version 0\.2\.0'

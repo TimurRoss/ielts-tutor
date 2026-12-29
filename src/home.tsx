@@ -1,0 +1,221 @@
+import { Image, Pressable, ScrollView, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+const palette = {
+  background: '#F4F5F7',
+  white: '#FFFFFF',
+  text: '#101828',
+  muted: '#5D6B82',
+  border: '#E4E7EC',
+  blue: '#2563EB',
+  blueText: '#1D4ED8',
+  blueLight: '#E8F0FF',
+  softBlue: '#E8F0FE',
+  green: '#16835A',
+  greenLight: '#E4F4EC',
+  grayIcon: '#98A2B3',
+};
+
+const font = { fontFamily: 'Inter' };
+
+const icons = {
+  fire: require('../assets/home/fire.png'),
+  clock: require('../assets/home/clock.png'),
+  play: require('../assets/home/play.png'),
+  cards: require('../assets/home/cards.png'),
+  reviewButton: require('../assets/home/reviewButton.png'),
+  check: require('../assets/home/check.png'),
+  Today: require('../assets/home/today.png'),
+  Review: require('../assets/home/review.png'),
+  Library: require('../assets/home/library.png'),
+  Profile: require('../assets/home/profile.png'),
+};
+
+type Tab = 'Today' | 'Review' | 'Library' | 'Profile';
+
+function Icon({ source, width, height, tintColor }: {
+  source: ImageSourcePropType;
+  width: number;
+  height: number;
+  tintColor?: string;
+}) {
+  return <Image
+    accessible={false}
+    source={source}
+    resizeMode="contain"
+    style={{ width, height, tintColor }}
+  />;
+}
+
+export function BottomNavigation({ activeTab = 'Today', onToday, onLibrary, onProfile }: {
+  activeTab?: Tab;
+  onToday?: () => void;
+  onLibrary?: () => void;
+  onProfile?: () => void;
+}) {
+  const insets = useSafeAreaInsets();
+  const actions = { Today: onToday, Review: undefined, Library: onLibrary, Profile: onProfile };
+  const tabs: Tab[] = ['Today', 'Review', 'Library', 'Profile'];
+  return <View style={[styles.navigation, { paddingBottom: insets.bottom }]}>
+    <View style={styles.navigationItems}>
+      {tabs.map(tab => {
+        const selected = activeTab === tab;
+        const color = selected ? palette.blue : palette.grayIcon;
+        return <Pressable
+          key={tab}
+          accessibilityRole="tab"
+          accessibilityLabel={tab}
+          accessibilityState={{ selected, disabled: tab === 'Review' }}
+          disabled={tab === 'Review'}
+          onPress={actions[tab]}
+          style={styles.navigationItem}
+        >
+          <View style={styles.navigationIcon}>
+            <Icon source={icons[tab]} width={tab === 'Review' || tab === 'Profile' ? 18.68 : 17.25}
+              height={tab === 'Review' ? 15.82 : tab === 'Profile' ? 18.68 : 17.97} tintColor={color} />
+          </View>
+          <Text style={[styles.navigationLabel, { color: selected ? palette.blue : '#667085', fontWeight: selected ? '400' : '500' }]}>{tab}</Text>
+        </Pressable>;
+      })}
+    </View>
+  </View>;
+}
+
+export default function Home({ onLibrary, onProfile }: { onLibrary: () => void; onProfile: () => void }) {
+  const insets = useSafeAreaInsets();
+  return <View style={[styles.screen, { paddingTop: insets.top }]}>
+    <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <View style={styles.header}>
+        <View style={styles.greeting}>
+          <Text style={styles.greetingLabel}>Good evening</Text>
+          <Text accessibilityRole="header" style={styles.name}>Minh Anh</Text>
+        </View>
+        <View style={styles.headerActions}>
+          <View style={styles.streak}>
+            <Icon source={icons.fire} width={9.62} height={11.82} />
+            <Text style={styles.streakLabel}>5 day streak</Text>
+          </View>
+          <Pressable accessibilityRole="button" accessibilityLabel="Open profile" onPress={onProfile} style={styles.avatar}>
+            <Text style={styles.avatarLabel}>MA</Text>
+          </Pressable>
+        </View>
+      </View>
+
+      <View style={styles.sessionCard}>
+        <View style={styles.sessionBadge}>
+          <View style={styles.smallIcon}><Icon source={icons.clock} width={10.56} height={10.56} /></View>
+          <Text style={styles.badgeLabel}>15-MIN GRAMMAR</Text>
+        </View>
+        <View style={styles.sessionTitleBlock}>
+          <Text accessibilityRole="header" textBreakStrategy="simple" style={styles.sessionTitle}>Present Perfect vs Past Simple</Text>
+          <Text style={styles.sessionSubtitle}>Unit 3 · Grammar</Text>
+        </View>
+        <Pressable accessibilityRole="button" accessibilityLabel="Start 15-min grammar session" accessibilityState={{ disabled: true }} disabled style={styles.startButton}>
+          <View style={styles.buttonIcon}><Icon source={icons.play} width={12.38} height={14.63} /></View>
+          <Text style={styles.startLabel}>Start 15-min grammar session</Text>
+        </Pressable>
+      </View>
+
+      <View style={styles.weekCard}>
+        <View style={styles.weekHeading}>
+          <Text accessibilityRole="header" style={styles.sectionLabel}>This week</Text>
+          <Text style={styles.weekCount}>4 of 5 days</Text>
+        </View>
+        <View style={styles.days}>
+          {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((day, index) => <View key={index} style={styles.day}>
+            <View style={[styles.dayCircle, index < 4 ? styles.completedDay : index === 4 ? styles.currentDay : styles.futureDay]}>
+              {index < 4 ? <Icon source={icons.check} width={10.15} height={7.31} /> :
+                <Text style={[styles.dayInitial, { color: index === 4 ? palette.blue : palette.grayIcon }]}>{day}</Text>}
+            </View>
+            <Text style={[styles.dayLabel, { color: index === 4 ? palette.blue : palette.muted }]}>{day}</Text>
+          </View>)}
+        </View>
+      </View>
+
+      <View style={styles.reviewSection}>
+        <View style={styles.reviewHeading}>
+          <Text accessibilityRole="header" style={styles.sectionLabel}>Review Words</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Open queue" accessibilityState={{ disabled: true }} disabled><Text style={styles.queueLabel}>Open queue</Text></Pressable>
+        </View>
+        <View style={styles.reviewCard}>
+          <View style={styles.reviewRow}>
+            <View style={styles.iconTile}>
+              <Icon source={icons.cards} width={17.88} height={15.12} />
+            </View>
+            <Text style={styles.reviewTitle}>18 words due today</Text>
+          </View>
+          <View style={styles.sources}>
+            <View style={styles.sourceChip}>
+              <View style={[styles.sourceDot, { backgroundColor: palette.blue }]} />
+              <Text style={styles.sourceLabel}>Session mistakes 11</Text>
+            </View>
+            <View style={styles.sourceChip}>
+              <View style={[styles.sourceDot, { backgroundColor: '#0E9F6E' }]} />
+              <Text style={styles.sourceLabel}>Quizlet deck 7</Text>
+            </View>
+          </View>
+          <Pressable accessibilityRole="button" accessibilityLabel="Review flashcards" accessibilityState={{ disabled: true }} disabled style={styles.reviewButton}>
+            <View style={styles.buttonIcon}><Icon source={icons.reviewButton} width={14.62} height={12.38} /></View>
+            <Text style={styles.reviewButtonLabel}>Review flashcards</Text>
+          </Pressable>
+        </View>
+      </View>
+    </ScrollView>
+    <BottomNavigation onLibrary={onLibrary} onProfile={onProfile} />
+  </View>;
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: palette.background },
+  scroll: { flex: 1 },
+  content: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24 },
+  header: { height: 41, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
+  greeting: { justifyContent: 'center', gap: 2 },
+  greetingLabel: { ...font, color: palette.muted, fontSize: 12, lineHeight: 15, includeFontPadding: false },
+  name: { ...font, color: palette.text, fontSize: 20, lineHeight: 24, fontWeight: '700', includeFontPadding: false },
+  headerActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  streak: { width: 108, height: 30, borderRadius: 15, borderWidth: 1, borderColor: palette.border, backgroundColor: palette.white, flexDirection: 'row', alignItems: 'center', paddingLeft: 11, gap: 6 },
+  streakLabel: { ...font, color: palette.text, fontSize: 12, lineHeight: 15, includeFontPadding: false },
+  avatar: { width: 36, height: 36, borderRadius: 18, backgroundColor: palette.softBlue, alignItems: 'center', justifyContent: 'center' },
+  avatarLabel: { ...font, color: palette.blueText, fontSize: 13, lineHeight: 16, fontWeight: '700', includeFontPadding: false },
+  sessionCard: { backgroundColor: palette.blue, borderRadius: 24, padding: 20, minHeight: 187, boxShadow: '0px 12px 24px 0px rgba(37, 99, 235, 0.2)', marginBottom: 16 },
+  sessionBadge: { width: 142, height: 26, alignSelf: 'flex-start', borderRadius: 13, backgroundColor: '#FFFFFF2B', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, gap: 6 },
+  smallIcon: { width: 13, height: 13, alignItems: 'center', justifyContent: 'center' },
+  buttonIcon: { width: 18, height: 18, alignItems: 'center', justifyContent: 'center' },
+  badgeLabel: { ...font, color: palette.white, fontSize: 11, lineHeight: 13, letterSpacing: 0.4, includeFontPadding: false },
+  sessionTitleBlock: { marginTop: 14, minHeight: 45, justifyContent: 'space-between' },
+  sessionTitle: { ...font, color: palette.white, fontSize: 19, lineHeight: 25, fontWeight: '700', letterSpacing: -0.3, includeFontPadding: false },
+  sessionSubtitle: { ...font, color: palette.blueLight, fontSize: 13, lineHeight: 16, includeFontPadding: false },
+  startButton: { marginTop: 14, minHeight: 48, backgroundColor: palette.white, borderRadius: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  startLabel: { ...font, color: palette.blue, fontSize: 15, lineHeight: 18, includeFontPadding: false },
+  weekCard: { backgroundColor: palette.white, borderRadius: 18, borderWidth: 1, borderColor: palette.border, padding: 13, minHeight: 101 },
+  weekHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  sectionLabel: { ...font, color: palette.text, fontSize: 14, lineHeight: 17, includeFontPadding: false },
+  weekCount: { ...font, color: palette.muted, fontSize: 12, lineHeight: 15, includeFontPadding: false },
+  days: { marginTop: 10, flexDirection: 'row', justifyContent: 'space-between' },
+  day: { width: 30, alignItems: 'center', gap: 4 },
+  dayCircle: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
+  completedDay: { backgroundColor: palette.blue },
+  currentDay: { backgroundColor: palette.softBlue, borderWidth: 1.5, borderColor: palette.blue },
+  futureDay: { backgroundColor: '#F1F3F6' },
+  dayInitial: { ...font, fontSize: 11, lineHeight: 13, includeFontPadding: false },
+  dayLabel: { ...font, fontSize: 10, lineHeight: 12, fontWeight: '500', includeFontPadding: false },
+  reviewSection: { marginTop: 16 },
+  reviewHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 17, marginBottom: 16 },
+  queueLabel: { ...font, color: palette.blue, fontSize: 12, lineHeight: 15, fontWeight: '500', includeFontPadding: false },
+  reviewCard: { borderWidth: 1, borderColor: palette.border, borderRadius: 20, backgroundColor: palette.white, padding: 15, minHeight: 174 },
+  reviewRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  iconTile: { width: 44, height: 44, borderRadius: 14, backgroundColor: palette.greenLight, alignItems: 'center', justifyContent: 'center' },
+  reviewTitle: { ...font, color: palette.text, fontSize: 15, lineHeight: 18, includeFontPadding: false },
+  sources: { marginTop: 12, flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  sourceChip: { height: 28, paddingHorizontal: 10, gap: 6, borderRadius: 8, backgroundColor: palette.background, flexDirection: 'row', alignItems: 'center' },
+  sourceDot: { width: 8, height: 8, borderRadius: 4 },
+  sourceLabel: { ...font, color: '#344054', fontSize: 11, lineHeight: 13, fontWeight: '500', includeFontPadding: false },
+  reviewButton: { marginTop: 12, minHeight: 46, borderRadius: 14, borderWidth: 1, borderColor: '#B9D2FB', backgroundColor: palette.softBlue, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  reviewButtonLabel: { ...font, color: palette.blueText, fontSize: 15, lineHeight: 18, includeFontPadding: false },
+  navigation: { backgroundColor: palette.white, borderTopWidth: 1, borderColor: palette.border },
+  navigationItems: { height: 65, paddingHorizontal: 36, flexDirection: 'row', justifyContent: 'space-between' },
+  navigationItem: { width: 56, paddingTop: 9, alignItems: 'center', gap: 3 },
+  navigationIcon: { width: 23, height: 23, alignItems: 'center', justifyContent: 'center' },
+  navigationLabel: { ...font, fontSize: 10, lineHeight: 12, includeFontPadding: false },
+});

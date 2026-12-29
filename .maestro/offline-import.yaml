@@ -5,6 +5,7 @@ name: Offline vocabulary import
 - setAirplaneMode: enabled
 - launchApp:
     clearState: true
+- tapOn: Library
 - assertVisible: Vocabulary
 - tapOn: Import cards
 - tapOn: Choose topic
@@ -64,6 +65,7 @@ name: Offline vocabulary import
 - assertVisible: ".*A regular practice.*"
 - stopApp
 - launchApp
+- tapOn: Library
 - tapOn: ".*Daily Routine.*"
 - assertVisible: 3 cards
 - assertVisible: Routine
