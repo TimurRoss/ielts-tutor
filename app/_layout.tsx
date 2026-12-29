@@ -3,9 +3,10 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { SQLiteProvider, type SQLiteDatabase } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
-import { Suspense } from 'react';
+import { Suspense, useEffect } from 'react';
 import { View } from 'react-native';
 import { initializeGrammar } from '../src/grammar-db';
+import { restoreDailyReminder } from '../src/reminders';
 import { colors, Loading, styles } from '../src/ui';
 import { ReleaseUpdatePrompt, ReleaseUpdateProvider } from '../src/updates';
 import { initializeVocabulary } from '../src/vocabulary-db';
@@ -21,6 +22,7 @@ async function initializeDatabase(db: SQLiteDatabase) {
 }
 
 export default function Layout() {
+  useEffect(() => { void restoreDailyReminder().catch(() => undefined); }, []);
   const [fontsLoaded, fontError] = useFonts({ Inter: require('../assets/home/InterVariable.ttf') });
   if (!fontsLoaded && !fontError) {
     return <View style={[styles.screen, { justifyContent: 'center' }]}><Loading /></View>;

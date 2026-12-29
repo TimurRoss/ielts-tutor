@@ -6,16 +6,22 @@ import { countDueVocabularyCards } from '../src/vocabulary-db';
 import { isGrammarTopicComplete, listGrammarSyllabus } from '../src/grammar-db';
 import { grammarLessons } from '../src/grammar-content';
 import Home from '../src/home';
+import { deriveStudyProgress } from '../src/study-progress';
+import { getStudyProgress } from '../src/study-progress-db';
+import { useStudyClock } from '../src/use-study-clock';
 
 export default function Today() {
   const router = useRouter();
   const db = useSQLiteContext();
-  const due = useVocabularyQuery(useCallback(() => countDueVocabularyCards(db), [db]));
+  const now = useStudyClock();
+  const due = useVocabularyQuery(useCallback(() => countDueVocabularyCards(db, now), [db, now]));
+  const study = useVocabularyQuery(useCallback(() => getStudyProgress(db, now), [db, now]));
   const syllabus = useVocabularyQuery(useCallback(() => listGrammarSyllabus(db), [db]));
   const grammar = syllabus && 'data' in syllabus
     ? syllabus.data.find(topic => !isGrammarTopicComplete(topic)) ?? syllabus.data.find(topic => topic.recommended) ?? syllabus.data[0]
     : undefined;
   return <Home
+    study={study && 'data' in study ? study.data : deriveStudyProgress([], now)}
     grammarTitle={grammar?.title ?? grammarLessons[0].title}
     onGrammar={grammar ? () => router.push({ pathname: '/grammar-session/[topicId]', params: { topicId: grammar.id, difficulty: 'medium', kind: 'lesson' } }) : undefined}
     dueCount={due && 'data' in due ? due.data : undefined}

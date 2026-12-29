@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomNavigation } from '../src/home';
 import { isWrittenAnswerCorrect } from '../src/review';
 import { Action, colors, Loading, Message, styles } from '../src/ui';
-import { listDueVocabularyCards, recordVocabularyReview, type VocabularyCard } from '../src/vocabulary-db';
+import { completeQuickVocabularyReview, listDueVocabularyCards, listQuickVocabularyCards, recordVocabularyReview, type VocabularyCard } from '../src/vocabulary-db';
 
 type ReviewMode = 'flip' | 'written';
 type Direction = 'term-first' | 'meaning-first' | 'mixed';
@@ -31,6 +31,7 @@ export default function Review() {
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
   const [queue, setQueue] = useState<VocabularyCard[] | null>(null);
+  const [quickReview, setQuickReview] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [mode, setMode] = useState<ReviewMode>('flip');
@@ -50,6 +51,7 @@ export default function Review() {
   useFocusEffect(useCallback(() => {
     let active = true;
     setQueue(null);
+    setQuickReview(false);
     setLoadError(false);
     setStarted(false);
     setSettingsOpen(false);
@@ -59,8 +61,16 @@ export default function Review() {
     setGrade(null);
     setCorrectCount(0);
     setSaveError(false);
-    listDueVocabularyCards(db).then(cards => {
-      if (active) setQueue(cards);
+    const now = new Date();
+    const loadQueue = async () => {
+      const due = await listDueVocabularyCards(db, now);
+      if (due.length) return { cards: due, quick: false };
+      return { cards: await listQuickVocabularyCards(db, now), quick: true };
+    };
+    loadQueue().then(({ cards, quick }) => {
+      if (!active) return;
+      setQuickReview(quick && cards.length > 0);
+      setQueue(cards);
     }, () => {
       if (active) setLoadError(true);
     });
@@ -71,12 +81,17 @@ export default function Review() {
   const meaningFirst = mode === 'written' || direction === 'meaning-first' || (direction === 'mixed' && index % 2 === 1);
 
   async function saveReview(correct: boolean) {
-    if (!card || savingRef.current) return;
+    if (!card || !queue || savingRef.current) return;
     savingRef.current = true;
     setSaving(true);
     setSaveError(false);
     try {
-      await recordVocabularyReview(db, card.id, correct);
+      const finishing = index + 1 === queue.length;
+      if (quickReview) {
+        if (finishing) await completeQuickVocabularyReview(db, queue.map(item => item.id));
+      } else {
+        await recordVocabularyReview(db, card.id, correct, new Date(), finishing);
+      }
       if (correct) setCorrectCount(count => count + 1);
       setIndex(current => current + 1);
       setRevealed(false);
@@ -100,7 +115,7 @@ export default function Review() {
     <View style={local.header}>
       <View style={local.headerText}>
         <Text accessibilityRole="header" style={local.heading}>Review Words</Text>
-        {queue && <Text style={local.caption}>{queue.length} {queue.length === 1 ? 'word' : 'words'} due</Text>}
+        {queue && <Text style={local.caption}>{quickReview ? '0 words due' : `${queue.length} ${queue.length === 1 ? 'word' : 'words'} due`}</Text>}
       </View>
       {queue && queue.length > 0 && <Pressable accessibilityRole="button" accessibilityLabel="Review settings"
         accessibilityState={{ expanded: settingsOpen }} style={local.roundButton}
@@ -110,39 +125,42 @@ export default function Review() {
     </View>
     <FlatList style={local.list} contentContainerStyle={local.queueContent} data={queue ?? []}
       keyExtractor={item => String(item.id)}
-      ListHeaderComponent={settingsOpen ? <View style={styles.panel}>
-        <Text style={styles.section}>Review mode</Text>
-        <Choice value={mode} onChange={setMode} options={[
-          { value: 'flip', label: 'Flashcards' }, { value: 'written', label: 'Written' },
-        ]} />
-        {mode === 'flip' ? <>
-          <Text style={styles.label}>Card direction</Text>
-          <Choice value={direction} onChange={setDirection} options={[
-            { value: 'term-first', label: 'Term first' },
-            { value: 'meaning-first', label: 'Meaning first' },
-            { value: 'mixed', label: 'Mixed' },
+      ListHeaderComponent={quickReview || settingsOpen ? <View style={local.queueIntro}>
+        {quickReview && <Message>Nothing is due. Complete a quick review of learned cards to count today's review.</Message>}
+        {settingsOpen && <View style={styles.panel}>
+          <Text style={styles.section}>Review mode</Text>
+          <Choice value={mode} onChange={setMode} options={[
+            { value: 'flip', label: 'Flashcards' }, { value: 'written', label: 'Written' },
           ]} />
-        </> : <>
-          <Text style={styles.label}>Answer checking</Text>
-          <Choice value={answerMode} onChange={setAnswerMode} options={[
-            { value: 'strict', label: 'Strict' }, { value: 'lenient', label: 'Lenient' },
-          ]} />
-          <Text style={styles.body}>{answerMode === 'strict'
-            ? 'Match the spelling, capitalization and punctuation.'
-            : 'Capitalization and final punctuation are flexible. Longer single words can have one typo.'}</Text>
-        </>}
+          {mode === 'flip' ? <>
+            <Text style={styles.label}>Card direction</Text>
+            <Choice value={direction} onChange={setDirection} options={[
+              { value: 'term-first', label: 'Term first' },
+              { value: 'meaning-first', label: 'Meaning first' },
+              { value: 'mixed', label: 'Mixed' },
+            ]} />
+          </> : <>
+            <Text style={styles.label}>Answer checking</Text>
+            <Choice value={answerMode} onChange={setAnswerMode} options={[
+              { value: 'strict', label: 'Strict' }, { value: 'lenient', label: 'Lenient' },
+            ]} />
+            <Text style={styles.body}>{answerMode === 'strict'
+              ? 'Match the spelling, capitalization and punctuation.'
+              : 'Capitalization and final punctuation are flexible. Longer single words can have one typo.'}</Text>
+          </>}
+        </View>}
       </View> : undefined}
       ListEmptyComponent={loadError ? <>
         <Message error>Could not load the review queue.</Message>
         <Action label="Try again" onPress={() => setAttempt(value => value + 1)} />
-      </> : queue ? <Message>No words are due for review. Mark a card as learned in Library to schedule it for tomorrow.</Message> : <Loading />}
+      </> : queue ? <Message>No learned cards yet. Open a flashcard in Library and mark it as learned to start reviewing.</Message> : <Loading />}
       renderItem={({ item }) => <View style={[styles.panel, local.queueCard]}>
         <Text style={local.queueTerm}>{item.term}</Text>
         <Text style={local.caption}>{item.definition}</Text>
       </View>}
     />
     {!!queue?.length && <View style={local.footer}>
-      <Action label={`Start review · ${queue.length} ${queue.length === 1 ? 'word' : 'words'}`} onPress={() => setStarted(true)} />
+      <Action label={`${quickReview ? 'Start quick review' : 'Start review'} · ${queue.length} ${queue.length === 1 ? 'word' : 'words'}`} onPress={() => setStarted(true)} />
     </View>}
     <BottomNavigation activeTab="Review" onToday={() => router.dismissTo('/')}
       onLibrary={() => router.replace('/library')} onProfile={() => router.replace('/profile')} />
@@ -190,7 +208,7 @@ export default function Review() {
             <Text style={local.caption}>{stat.label}</Text>
           </View>)}
         </View>
-        <Message>Missed cards return tomorrow.</Message>
+        <Message>{quickReview ? 'Review complete for today. Your scheduled dates stayed the same.' : 'Missed cards return tomorrow.'}</Message>
       </>}
     </ScrollView>
     <View style={local.footer}>
@@ -198,7 +216,7 @@ export default function Review() {
         grade === null ? <Action label="Check answer" disabled={!answer.trim()} onPress={checkAnswer} /> :
           <Action label="Continue" disabled={saving} onPress={() => void saveReview(grade)} />
       ) : revealed ? <>
-        <Text style={[local.caption, local.center]}>Missed cards come back sooner</Text>
+        {!quickReview && <Text style={[local.caption, local.center]}>Missed cards come back sooner</Text>}
         <View style={local.choices}>
           <View style={local.action}><Action label="Missed it" secondary disabled={saving} onPress={() => void saveReview(false)} /></View>
           <View style={local.action}><Action label="Got it" disabled={saving} onPress={() => void saveReview(true)} /></View>
@@ -218,6 +236,7 @@ const local = StyleSheet.create({
   headerIcon: { color: colors.muted, fontSize: 22 },
   list: { flex: 1 },
   queueContent: { padding: 20, paddingTop: 10, gap: 10 },
+  queueIntro: { gap: 10 },
   queueCard: { minHeight: 84, justifyContent: 'center', gap: 4, padding: 12 },
   queueTerm: { ...font, color: colors.text, fontSize: 17, fontWeight: '600' },
   footer: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 16, gap: 8 },

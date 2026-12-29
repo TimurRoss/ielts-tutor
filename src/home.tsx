@@ -1,5 +1,6 @@
 import { Image, Pressable, ScrollView, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { StudyProgress } from './study-progress';
 
 const palette = {
   background: '#F4F5F7',
@@ -87,15 +88,19 @@ export function BottomNavigation({ activeTab = 'Today', onToday, onReview, onLib
   </View>;
 }
 
-export default function Home({ dueCount, grammarTitle, onGrammar, onLibrary, onProfile, onReview }: {
+export default function Home({ dueCount, grammarTitle, study, onGrammar, onLibrary, onProfile, onReview }: {
   dueCount?: number;
   grammarTitle: string;
+  study: StudyProgress;
   onGrammar?: () => void;
   onLibrary: () => void;
   onProfile: () => void;
   onReview: () => void;
 }) {
   const insets = useSafeAreaInsets();
+  const studyStatus = study.grammarDone && study.reviewDone ? 'Daily goal complete'
+    : study.grammarDone ? 'Grammar done · Review remaining'
+      : study.reviewDone ? 'Review done · Grammar remaining' : 'Complete grammar and review today';
   return <View style={[styles.screen, { paddingTop: insets.top }]}>
     <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       <View style={styles.header}>
@@ -105,8 +110,10 @@ export default function Home({ dueCount, grammarTitle, onGrammar, onLibrary, onP
         </View>
         <View style={styles.headerActions}>
           <View style={styles.streak}>
-            <Icon source={icons.fire} width={9.62} height={11.82} />
-            <Text style={styles.streakLabel}>5 day streak</Text>
+            <View style={{ opacity: study.streak > 0 ? 1 : 0.45 }}>
+              <Icon source={icons.fire} width={9.62} height={11.82} />
+            </View>
+            <Text style={styles.streakLabel}>{study.streak}-day streak</Text>
           </View>
           <Pressable accessibilityRole="button" accessibilityLabel="Open profile" onPress={onProfile} style={styles.avatar}>
             <Text style={styles.avatarLabel}>MA</Text>
@@ -132,17 +139,19 @@ export default function Home({ dueCount, grammarTitle, onGrammar, onLibrary, onP
       <View style={styles.weekCard}>
         <View style={styles.weekHeading}>
           <Text accessibilityRole="header" style={styles.sectionLabel}>This week</Text>
-          <Text style={styles.weekCount}>4 of 5 days</Text>
+          <Text style={styles.weekCount}>{study.weeklyTotal} of 7 days</Text>
         </View>
         <View style={styles.days}>
-          {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((day, index) => <View key={index} style={styles.day}>
-            <View style={[styles.dayCircle, index < 4 ? styles.completedDay : index === 4 ? styles.currentDay : styles.futureDay]}>
-              {index < 4 ? <Icon source={icons.check} width={10.15} height={7.31} /> :
-                <Text style={[styles.dayInitial, { color: index === 4 ? palette.blue : palette.grayIcon }]}>{day}</Text>}
+          {study.week.map(day => <View key={day.day} style={styles.day} accessible
+            accessibilityLabel={`${day.name}${day.isToday ? ', today' : ''}${day.completed ? ', completed' : ''}`}>
+            <View style={[styles.dayCircle, day.completed ? styles.completedDay : day.isToday ? styles.currentDay : styles.futureDay]}>
+              {day.completed ? <Icon source={icons.check} width={10.15} height={7.31} /> :
+                <Text style={[styles.dayInitial, { color: day.isToday ? palette.blue : palette.grayIcon }]}>{day.name[0]}</Text>}
             </View>
-            <Text style={[styles.dayLabel, { color: index === 4 ? palette.blue : palette.muted }]}>{day}</Text>
+            <Text style={[styles.dayLabel, { color: day.isToday ? palette.blue : palette.muted }]}>{day.name[0]}</Text>
           </View>)}
         </View>
+        <Text style={styles.dailyStatus}>{studyStatus}</Text>
       </View>
 
       <View style={styles.reviewSection}>
@@ -159,7 +168,7 @@ export default function Home({ dueCount, grammarTitle, onGrammar, onLibrary, onP
           </View>
 
           <Text style={styles.reviewNote}>{dueCount === 0
-            ? 'Mark a card as learned to schedule it.'
+            ? 'Review learned cards when nothing is due.'
             : 'Includes cards from previous days.'}</Text>
           <Pressable accessibilityRole="button" accessibilityLabel="Review flashcards" onPress={onReview} style={styles.reviewButton}>
             <View style={styles.buttonIcon}><Icon source={icons.reviewButton} width={14.62} height={12.38} /></View>
@@ -198,6 +207,7 @@ const styles = StyleSheet.create({
   weekCard: { backgroundColor: palette.white, borderRadius: 18, borderWidth: 1, borderColor: palette.border, padding: 13, minHeight: 101 },
   weekHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   sectionLabel: { ...font, color: palette.text, fontSize: 14, lineHeight: 17, includeFontPadding: false },
+  dailyStatus: { ...font, color: palette.muted, marginTop: 10, fontSize: 12, lineHeight: 16 },
   weekCount: { ...font, color: palette.muted, fontSize: 12, lineHeight: 15, includeFontPadding: false },
   days: { marginTop: 10, flexDirection: 'row', justifyContent: 'space-between' },
   day: { width: 30, alignItems: 'center', gap: 4 },

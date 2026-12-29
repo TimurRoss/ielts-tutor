@@ -18,4 +18,4 @@ name: Home and release settings
 - tapOn: Profile
 - tapOn: Settings
 - assertVisible: App updates
-- assertVisible: 'Installed version 0\.4\.0'
+- assertVisible: 'Installed version 0\.5\.0'

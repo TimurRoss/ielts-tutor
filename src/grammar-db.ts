@@ -38,6 +38,7 @@ export async function initializeGrammar(db: SQLiteDatabase) {
       mastered INTEGER NOT NULL
     );
     CREATE INDEX IF NOT EXISTS grammar_sessions_topic ON grammar_sessions (topic_id, sequence);
+    CREATE INDEX IF NOT EXISTS grammar_sessions_completed_on ON grammar_sessions (completed_on);
     CREATE TABLE IF NOT EXISTS grammar_answers (
       session_sequence INTEGER NOT NULL,
       topic_id TEXT NOT NULL,

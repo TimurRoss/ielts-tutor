@@ -33,6 +33,10 @@ export async function initializeVocabulary(db: SQLiteDatabase) {
       level INTEGER NOT NULL
     );
     CREATE INDEX IF NOT EXISTS vocabulary_reviews_due_on ON vocabulary_reviews (due_on, card_id);
+    CREATE TABLE IF NOT EXISTS vocabulary_review_days (
+      completed_on TEXT PRIMARY KEY NOT NULL,
+      kind TEXT NOT NULL CHECK (kind IN ('scheduled', 'quick'))
+    );
     CREATE TRIGGER IF NOT EXISTS remove_deleted_card_review
       AFTER DELETE ON cards BEGIN
         DELETE FROM vocabulary_reviews WHERE card_id = OLD.id;
@@ -100,6 +104,15 @@ export function listDueVocabularyCards(db: SQLiteDatabase, now = new Date()) {
   `, localReviewDay(now));
 }
 
+export function listQuickVocabularyCards(db: SQLiteDatabase, now = new Date()) {
+  return db.getAllAsync<VocabularyCard>(`
+    SELECT cards.id, cards.term, cards.definition, cards.topic_id AS topicId,
+      reviews.due_on AS dueOn, reviews.level AS reviewLevel
+    FROM vocabulary_reviews AS reviews JOIN cards ON cards.id = reviews.card_id
+    WHERE reviews.due_on > ? ORDER BY reviews.due_on, cards.id LIMIT 3
+  `, localReviewDay(now));
+}
+
 export async function countDueVocabularyCards(db: SQLiteDatabase, now = new Date()) {
   const result = await db.getFirstAsync<{ count: number }>(
     'SELECT COUNT(*) AS count FROM vocabulary_reviews WHERE due_on <= ?', localReviewDay(now),
@@ -115,7 +128,25 @@ export async function markVocabularyCardLearned(db: SQLiteDatabase, cardId: numb
   if (result.changes === 0 && !await getCard(db, cardId)) throw new Error('Card not found.');
 }
 
-export async function recordVocabularyReview(db: SQLiteDatabase, cardId: number, correct: boolean, now = new Date()) {
+function recordCompletedReviewDay(db: SQLiteDatabase, kind: 'scheduled' | 'quick', day: string) {
+  return db.runAsync('INSERT OR IGNORE INTO vocabulary_review_days (completed_on, kind) VALUES (?, ?)', day, kind);
+}
+
+export async function completeQuickVocabularyReview(db: SQLiteDatabase, cardIds: number[], now = new Date()) {
+  if (!cardIds.length || cardIds.length > 3 || new Set(cardIds).size !== cardIds.length) {
+    throw new Error('Review at least one learned card.');
+  }
+  await db.withExclusiveTransactionAsync(async transaction => {
+    const placeholders = cardIds.map(() => '?').join(', ');
+    const result = await transaction.getFirstAsync<{ count: number }>(
+      `SELECT COUNT(*) AS count FROM vocabulary_reviews WHERE card_id IN (${placeholders})`, ...cardIds,
+    );
+    if (result?.count !== cardIds.length) throw new Error('Some cards are no longer available.');
+    await recordCompletedReviewDay(transaction, 'quick', localReviewDay(now));
+  });
+}
+
+export async function recordVocabularyReview(db: SQLiteDatabase, cardId: number, correct: boolean, now = new Date(), completesSession = false) {
   await db.withExclusiveTransactionAsync(async (transaction) => {
     const review = await transaction.getFirstAsync<{ level: number }>(
       'SELECT level FROM vocabulary_reviews WHERE card_id = ? AND due_on <= ?', cardId, localReviewDay(now),
@@ -124,6 +155,7 @@ export async function recordVocabularyReview(db: SQLiteDatabase, cardId: number,
     const level = nextReviewLevel(review.level, correct);
     await transaction.runAsync('UPDATE vocabulary_reviews SET due_on = ?, level = ? WHERE card_id = ?',
       dueDateForLevel(now, level), level, cardId);
+    if (completesSession) await recordCompletedReviewDay(transaction, 'scheduled', localReviewDay(now));
   });
 }
 
