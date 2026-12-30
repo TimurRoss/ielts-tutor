@@ -1,12 +1,15 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useSQLiteContext } from 'expo-sqlite';
+import { useCallback, useState } from 'react';
 import { Keyboard, ScrollView, Text, TextInput, View } from 'react-native';
 import { assessTranslation, type TranslationExercise, type TranslationResult } from '../../src/arena';
 import { loadArenaSettings } from '../../src/arena-settings-store';
 import type { Difficulty } from '../../src/grammar';
 import { getGrammarLesson } from '../../src/grammar-content';
-import { Action, Message, styles } from '../../src/ui';
+import { listGrammarSyllabus } from '../../src/grammar-db';
+import { Action, Loading, Message, styles } from '../../src/ui';
 import { useArenaRequest } from '../../src/use-arena-request';
+import { useVocabularyQuery } from '../../src/use-vocabulary-query';
 
 export default function GrammarTranslationRoute() {
   const { topicId, difficulty } = useLocalSearchParams<{ topicId?: string; difficulty?: string }>();
@@ -16,7 +19,22 @@ export default function GrammarTranslationRoute() {
   if (!lesson || !level || !exercises || exercises.length === 0) return <View style={[styles.screen, styles.content]}>
     <Message>Translation practice is unavailable for this topic.</Message>
   </View>;
-  return <TranslationPractice key={`${lesson.id}-${level}`} topic={lesson.title} level={level} exercises={exercises} />;
+  return <TranslationAccess key={`${lesson.id}-${level}`} topicId={lesson.id} topic={lesson.title} level={level} exercises={exercises} />;
+}
+
+function TranslationAccess({ topicId, topic, level, exercises }: {
+  topicId: string; topic: string; level: Difficulty; exercises: TranslationExercise[];
+}) {
+  const db = useSQLiteContext();
+  const access = useVocabularyQuery(useCallback(async () =>
+    (await listGrammarSyllabus(db)).some(entry => entry.id === topicId && entry.available), [db, topicId]));
+  if (access && 'data' in access && access.data) {
+    return <TranslationPractice topic={topic} level={level} exercises={exercises} />;
+  }
+  return <View style={[styles.screen, styles.content]}>
+    {!access ? <Loading /> : 'error' in access ? <Message error>Could not load translation practice.</Message>
+      : <Message>Pass the previous topic to unlock translation practice for this lesson.</Message>}
+  </View>;
 }
 
 function TranslationPractice({ topic, level, exercises }: { topic: string; level: Difficulty; exercises: TranslationExercise[] }) {

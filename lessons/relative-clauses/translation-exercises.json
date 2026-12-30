@@ -1,0 +1,42 @@
+{
+  "medium": [
+    {
+      "id": "relative-tm1",
+      "source": "Студенты, которые сдали экзамен, получили сертификаты.",
+      "targetGrammar": "Defining relative clause identifying people",
+      "references": ["The students who passed the exam received certificates.", "The students that passed the exam got certificates."]
+    },
+    {
+      "id": "relative-tm2",
+      "source": "Врач, чьи рекомендации нам помогли, работает в местной клинике.",
+      "targetGrammar": "Defining relative clause with whose for possession",
+      "references": ["The doctor whose recommendations helped us works at a local clinic.", "The doctor whose advice helped us works at a local clinic."]
+    },
+    {
+      "id": "relative-tm3",
+      "source": "Лондон, который является столицей Великобритании, привлекает много туристов.",
+      "targetGrammar": "Non-defining relative clause with which and commas",
+      "references": ["London, which is the capital of the United Kingdom, attracts many tourists.", "London, which is the capital of the UK, attracts a lot of tourists."]
+    }
+  ],
+  "hard": [
+    {
+      "id": "relative-th1",
+      "source": "Мы обсудили отчёт, который команда подготовила для заседания.",
+      "targetGrammar": "Omitting the object relative word in a defining clause",
+      "references": ["We discussed the report the team prepared for the meeting.", "We discussed the report the team had prepared for the meeting."]
+    },
+    {
+      "id": "relative-th2",
+      "source": "Центр «Белл», где мы провели интервью, открылся в 2018 году.",
+      "targetGrammar": "Non-defining place clause with where",
+      "references": ["The Bell Centre, where we conducted the interviews, opened in 2018.", "The Bell Center, where we held the interviews, opened in 2018."]
+    },
+    {
+      "id": "relative-th3",
+      "source": "Профессор, с которым мы переписывались по электронной почте, согласился проверить наш отчёт.",
+      "targetGrammar": "Prepositions with whom in a formal relative clause",
+      "references": ["The professor with whom we corresponded by email agreed to review our report.", "The professor with whom we exchanged emails agreed to check our report."]
+    }
+  ]
+}

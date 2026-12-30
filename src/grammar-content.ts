@@ -32,6 +32,7 @@ export const grammarLessons: GrammarLesson[] = [
     images: {},
     exercises: require('../lessons/conditionals/exercises.json'),
     reviewExercises: require('../lessons/conditionals/review-exercises.json'),
+    translations: require('../lessons/conditionals/translation-exercises.json'),
   },
   {
     id: 'relative-clauses',
@@ -41,6 +42,7 @@ export const grammarLessons: GrammarLesson[] = [
     images: {},
     exercises: require('../lessons/relative-clauses/exercises.json'),
     reviewExercises: require('../lessons/relative-clauses/review-exercises.json'),
+    translations: require('../lessons/relative-clauses/translation-exercises.json'),
   },
 ];
 

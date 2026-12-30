@@ -1,0 +1,42 @@
+{
+  "medium": [
+    {
+      "id": "conditionals-tm1",
+      "source": "Если температура в библиотеке слишком высокая, компьютеры перегреваются.",
+      "targetGrammar": "Zero conditional for a general result",
+      "references": ["If the temperature in the library is too high, the computers overheat.", "The computers overheat if the temperature in the library is too high."]
+    },
+    {
+      "id": "conditionals-tm2",
+      "source": "Если завтра пойдёт дождь, мы проведём встречу в помещении.",
+      "targetGrammar": "First conditional for a realistic future possibility",
+      "references": ["If it rains tomorrow, we will hold the meeting indoors.", "We'll have the meeting inside if it rains tomorrow."]
+    },
+    {
+      "id": "conditionals-tm3",
+      "source": "Если бы у меня было больше свободного времени, я бы чаще читал по-английски.",
+      "targetGrammar": "Second conditional for an imagined present situation",
+      "references": ["If I had more free time, I would read in English more often.", "I'd read in English more often if I had more spare time."]
+    }
+  ],
+  "hard": [
+    {
+      "id": "conditionals-th1",
+      "source": "Если бы мы проверили расписание вчера, мы бы не пропустили поезд.",
+      "targetGrammar": "Third conditional for an unreal past result",
+      "references": ["If we had checked the timetable yesterday, we wouldn't have missed the train.", "We would not have missed the train if we had checked the schedule yesterday."]
+    },
+    {
+      "id": "conditionals-th2",
+      "source": "Если бы город открыл новую библиотеку в прошлом году, у студентов сейчас было бы больше места для учёбы.",
+      "targetGrammar": "Mixed conditional with a past condition and a present result",
+      "references": ["If the city had opened a new library last year, students would have more space to study now.", "Students would have more room to study now if the city had opened a new library last year."]
+    },
+    {
+      "id": "conditionals-th3",
+      "source": "Если бы я был смелее по натуре, я бы на прошлой неделе принял приглашение выступить на конференции.",
+      "targetGrammar": "Mixed conditional with a general present condition and a past result",
+      "references": ["If I were naturally braver, I would have accepted the invitation last week to speak at the conference.", "Last week, I would have accepted the invitation to speak at the conference if I were a more courageous person."]
+    }
+  ]
+}
