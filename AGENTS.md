@@ -14,3 +14,4 @@
 - Assign each subagent one independent task with a clear topic, deliverable, and file scope. Delegate multiple tasks only when they cover different topics, can be completed independently, and have no overlapping file scopes.
 - If tasks share files or depend on each other, keep them with one owner or schedule them in sequence. For example, research on an unrelated topic can run alongside implementation in a separate set of files.
 - Assign IELTS lessons and their associated exercises to the Tutor role.
+- For IELTS Tutor grammar lessons and their exercises, apply the `ielts-tutor-lessons` skill at `.agents/skills/ielts-tutor-lessons/SKILL.md`. When delegating to Tutor, include the skill path so the subagent can load the same workflow.

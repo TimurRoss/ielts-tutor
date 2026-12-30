@@ -48,6 +48,7 @@ export default function Layout() {
           <Stack.Screen name="library" options={{ headerShown: false }} />
           <Stack.Screen name="profile" options={{ title: 'Profile' }} />
           <Stack.Screen name="settings" options={{ title: 'Settings' }} />
+          <Stack.Screen name="statistics" options={{ title: 'Statistics' }} />
         </Stack>
       </SQLiteProvider>
     </Suspense>

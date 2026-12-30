@@ -15,7 +15,7 @@ export const grammarLessons: GrammarLesson[] = [
   {
     id: 'present-perfect-vs-past-simple',
     title: 'Present Perfect vs Past Simple',
-    summary: 'Connect past events to the present or place them in a finished time.',
+    summary: '',
     markdown: require('../lessons/present-perfect-vs-past-simple/lesson.md'),
     images: { 'assets/tense-timeline.png': require('../lessons/present-perfect-vs-past-simple/assets/tense-timeline.png') },
     exercises: require('../lessons/present-perfect-vs-past-simple/exercises.json'),

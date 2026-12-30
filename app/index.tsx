@@ -29,6 +29,7 @@ export default function Today() {
     onGrammar={grammar ? () => router.push({ pathname: '/grammar-session/[topicId]', params: { topicId: grammar.id, difficulty: 'medium', kind: 'lesson' } }) : undefined}
     dueCount={due && 'data' in due ? due.data : undefined}
     onReview={() => router.navigate('/review')}
+    onStatistics={() => router.push('/statistics')}
     onLibrary={() => router.navigate('/library')}
     onProfile={() => router.navigate('/profile')}
   />;

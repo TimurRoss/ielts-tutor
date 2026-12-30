@@ -70,7 +70,7 @@ export function GrammarCatalog({ search }: { search: string }) {
         </View>}
       </View>
       {!editing && selected && <View style={styles.panel}>
-        <Text style={styles.body}>{topic.summary}</Text>
+        {!!topic.summary && <Text style={styles.body}>{topic.summary}</Text>}
         {topic.reviewDueOn && topic.reviewDueOn > today && <Text style={styles.body}>Next follow-up: {topic.reviewDueOn}</Text>}
         {grammarDifficulties.map(difficulty => {
           const label = difficulty === 'medium' ? 'Medium' : 'Hard';

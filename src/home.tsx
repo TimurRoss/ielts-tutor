@@ -88,7 +88,7 @@ export function BottomNavigation({ activeTab = 'Today', onToday, onReview, onLib
   </View>;
 }
 
-export default function Home({ dueCount, grammarTitle, study, onGrammar, onLibrary, onProfile, onReview }: {
+export default function Home({ dueCount, grammarTitle, study, onGrammar, onLibrary, onProfile, onReview, onStatistics }: {
   dueCount?: number;
   grammarTitle: string;
   study: DailyStudyProgress;
@@ -96,6 +96,7 @@ export default function Home({ dueCount, grammarTitle, study, onGrammar, onLibra
   onLibrary: () => void;
   onProfile: () => void;
   onReview: () => void;
+  onStatistics: () => void;
 }) {
   const insets = useSafeAreaInsets();
   return <View style={[styles.screen, { paddingTop: insets.top }]}>
@@ -133,10 +134,11 @@ export default function Home({ dueCount, grammarTitle, study, onGrammar, onLibra
         </Pressable>
       </View>
 
-      <View style={styles.weekCard}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`Study statistics, ${study.weeklyTotal} of 7 goals this week`}
+        style={({ pressed }) => [styles.weekCard, pressed && { opacity: 0.75 }]} onPress={onStatistics}>
         <View style={styles.weekHeading}>
           <Text accessibilityRole="header" style={styles.sectionLabel}>This week</Text>
-          <Text style={styles.weekCount}>{study.weeklyTotal} of 7 days</Text>
+          <Text style={styles.weekCount}>{study.weeklyTotal} of 7 days  ›</Text>
         </View>
         <View style={styles.days}>
           {study.week.map(day => <View key={day.day} style={styles.day} accessible
@@ -153,7 +155,7 @@ export default function Home({ dueCount, grammarTitle, study, onGrammar, onLibra
           <Text style={styles.dailyStatus}>Cards reviewed {study.reviewedCount} / {study.targets.cards}</Text>
         </View>
         {study.grammarDone && study.reviewDone && <Text style={[styles.dailyStatus, styles.dailyComplete]}>Daily goal complete</Text>}
-      </View>
+      </Pressable>
 
       <View style={styles.reviewSection}>
         <View style={styles.reviewHeading}>

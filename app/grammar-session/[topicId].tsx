@@ -173,7 +173,6 @@ function GrammarSession({ topicId, difficulty, kind }: { topicId: string; diffic
           <Text accessibilityRole="header" style={local.pageTitle}>{session.lesson.title}</Text>
           <View style={styles.panel}>
             <Text style={local.eyebrow}>THEORY</Text>
-            <Text style={styles.body}>{session.lesson.summary}</Text>
             <GrammarLessonView markdown={lessonParts?.theory ?? ''} images={session.lesson.images} />
           </View>
         </> : phase === 'examples' ? <>
@@ -200,6 +199,7 @@ function GrammarSession({ topicId, difficulty, kind }: { topicId: string; diffic
           <View style={styles.panel}>
             <Text style={local.eyebrow}>QUESTION {index + 1} OF {questions.length}</Text>
             <Text accessibilityRole="header" style={local.prompt}>{question.prompt}</Text>
+            {question.cue && <View style={local.cue}><Text style={styles.label}>{question.cue}</Text></View>}
             {question.options ? <View style={local.options}>
               {question.options.map((option, optionIndex) => <Pressable key={option} accessibilityRole="button" accessibilityLabel={option}
                 accessibilityState={{ selected: answer === option, disabled: grade !== null }} disabled={grade !== null}
@@ -225,7 +225,10 @@ function GrammarSession({ topicId, difficulty, kind }: { topicId: string; diffic
       <View style={local.footer}>
         {phase === 'lesson' ? <Action label={lessonParts?.examples ? 'Continue to examples' : 'Start practice'}
           onPress={() => lessonParts?.examples ? moveTo('examples') : startPractice()} />
-          : phase === 'examples' ? <Action label="Start practice" onPress={startPractice} />
+          : phase === 'examples' ? <>
+            <Action label="Back to theory" secondary onPress={() => moveTo('lesson')} />
+            <Action label="Start practice" onPress={startPractice} />
+          </>
           : phase === 'results' ? <Action label="Done" onPress={close} />
             : grade === null ? <Action label="Check answer" disabled={!answer.trim()} onPress={checkAnswer} />
               : <Action label={saving ? 'Saving…' : phase === 'practice' && index + 1 === questions.length ? 'Finish session' : 'Continue'}
@@ -240,19 +243,20 @@ const local = StyleSheet.create({
   close: { position: 'absolute', left: 20, width: 36, height: 36, borderRadius: 18, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   closeText: { color: colors.muted, fontSize: 26, lineHeight: 30 },
   headerTitle: { color: colors.text, fontSize: 14, fontWeight: '600' },
-  pageTitle: { color: colors.text, fontSize: 22, fontWeight: '700' },
+  pageTitle: { color: colors.text, fontFamily: 'Inter', fontSize: 24, fontWeight: '700' },
   eyebrow: { color: colors.blue, fontSize: 11, letterSpacing: 0.4, fontWeight: '600' },
   caption: { color: colors.muted, fontSize: 13, lineHeight: 18 },
   empty: { flex: 1, justifyContent: 'center', padding: 20, gap: 12 },
   scroll: { flex: 1 },
   content: { padding: 20, paddingTop: 12, paddingBottom: 24, gap: 14 },
-  footer: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 16 },
+  footer: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 16, gap: 8 },
   progressBlock: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 8, gap: 8 },
   progressLabels: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   progress: { flexDirection: 'row', gap: 5 },
   progressPart: { flex: 1, height: 4, borderRadius: 2, backgroundColor: colors.border },
   progressFill: { backgroundColor: colors.blue },
-  prompt: { color: colors.text, fontSize: 22, lineHeight: 30, fontWeight: '700', marginBottom: 6 },
+  prompt: { fontFamily: 'Inter', color: colors.text, fontSize: 22, lineHeight: 30, fontWeight: '700', marginBottom: 6 },
+  cue: { alignSelf: 'flex-start', borderWidth: 1, borderColor: colors.blue, backgroundColor: colors.blueLight, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5 },
   options: { gap: 8 },
   option: { minHeight: 48, borderRadius: 12, borderWidth: 1, borderColor: colors.border, padding: 10, flexDirection: 'row', alignItems: 'center', gap: 10 },
   optionLetter: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.background, color: colors.muted, textAlign: 'center', textAlignVertical: 'center', fontSize: 12 },

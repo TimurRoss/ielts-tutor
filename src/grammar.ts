@@ -4,6 +4,7 @@ export type SessionKind = 'lesson' | 'follow-up';
 export type GrammarExercise = {
   id: string;
   prompt: string;
+  cue?: string;
   answer: string;
   explanation: string;
   options?: string[];

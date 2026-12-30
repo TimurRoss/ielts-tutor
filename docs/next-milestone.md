@@ -1,0 +1,34 @@
+# Next milestone: Grammar lessons and tests
+
+## Pilot lesson and mobile reading
+
+- Use Present Perfect vs Past Simple as the pilot. Review it in the Android app before migrating other lessons.
+- Give headings and body text distinct typography. Remove “Connect past events to the present or place them in a finished time” from the lesson and its expanded Library card.
+- Use plain English, short explanations, numbered decision steps and readable tables. Include graphs or diagrams where they clarify a rule. Prefer portrait illustrations and render figures with a corner button that opens a full-screen viewer.
+- Set examples apart in lightly colored blocks with a small `Example` label above each sentence. Use `Example 1` and `Example 2` where numbering helps a comparison.
+- Let learners move backward and forward between Theory and Examples. After starting the test, require a submitted answer before advancing. Keep previous questions and lesson pages unavailable within the active attempt.
+- Frame the supplied word to transform in gap questions, such as `undertake`. Leave the blank and the answer field separate.
+
+## Topic tests and progression
+
+- Define a smaller set of core uses for Medium. Teach those uses and test only those uses. Hard includes the core uses and adds uses or exceptions that its own test also covers.
+- Provide 15–30 scored questions for each topic and difficulty. Keep quick recap questions from other topics out of the score.
+- Add separate editable Medium and Hard pass marks in Settings. Default to 70% and 80% respectively. Show the applicable pass mark and result, and let the learner retry a failed test.
+- Unlock the next topic in the Grammar path only after the learner passes the current topic at the applicable pass mark. Check that the lock holds for any route into a later topic.
+
+## On-demand explanation
+
+- Offer `Ask AI` after checking either a correct or an incorrect answer. Send a request only when tapped. Include the topic, difficulty, question, any options, learner answer, and authored answer.
+- Use the selected Arena text model. Default to GPT-6 Luna and allow learners to switch models in Settings. Load the available models for the learner's API key.
+- Display a short plain-English explanation of the rule and the clue in the question. Keep the existing grade as the source of truth. Use the `explain-the-task` skill for the explanation contract and examples.
+
+## Vocabulary quick capture
+
+- Add a circular `+` button to Today that opens quick capture for one or more term and translation pairs.
+- Save new cards to a separate `New Words` inbox. Allow the learner to move each card to an existing topic or create a topic from the same picker. Keep vocabulary topics flat and preserve the original card text.
+- Verify that moved cards disappear from the inbox and appear in the chosen topic.
+
+## Study statistics
+
+- Open Statistics from the weekly calendar on Today. Show one activity tile per local calendar day, with darker shades for more completed grammar sessions and reviewed cards.
+- Provide Week and Month views with navigation into earlier periods. Show active days, completed grammar sessions, and reviewed cards, with previous-period counts for comparison. Tapping a date shows its recorded activity.

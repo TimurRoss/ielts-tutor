@@ -1,5 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
-import type { CardText, SavedCard } from './card-import';
+import { termKey, type CardText, type SavedCard } from './card-import';
+import { quizletStarterSets, type QuizletStarterSet } from './quizlet-starter';
 import { dueDateForLevel, localReviewDay, nextReviewLevel } from './review';
 import { topics } from './topics';
 
@@ -12,7 +13,7 @@ const initialTopics = [
   ...topics.filter(topic => !featuredTopicIds.includes(topic.id)),
 ];
 
-export async function initializeVocabulary(db: SQLiteDatabase) {
+export async function initializeVocabulary(db: SQLiteDatabase, starterSets = quizletStarterSets) {
   await db.execAsync(`
     PRAGMA journal_mode = WAL;
     CREATE TABLE IF NOT EXISTS cards (
@@ -42,6 +43,9 @@ export async function initializeVocabulary(db: SQLiteDatabase) {
       card_id INTEGER NOT NULL,
       PRIMARY KEY (completed_on, card_id)
     );
+    CREATE TABLE IF NOT EXISTS vocabulary_starter_sets (
+      set_id TEXT PRIMARY KEY NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS vocabulary_card_examples (
       card_id INTEGER PRIMARY KEY,
       example TEXT NOT NULL
@@ -62,7 +66,36 @@ export async function initializeVocabulary(db: SQLiteDatabase) {
         VALUES (?, ?, (SELECT COALESCE(MAX(position), -1) + 1 FROM vocabulary_topics))
       `, id, name);
     }
+    await seedStarterSets(transaction, starterSets);
   });
+}
+
+function starterCardKey(card: CardText) {
+  return JSON.stringify([termKey(card.term), card.definition.trim().normalize('NFC')]);
+}
+
+async function seedStarterSets(db: SQLiteDatabase, sets: ReadonlyArray<QuizletStarterSet>) {
+  for (const set of sets) {
+    const seeded = await db.getFirstAsync('SELECT 1 FROM vocabulary_starter_sets WHERE set_id = ?', set.id);
+    if (seeded) continue;
+    if (!set.id || !set.cards.length || !await getVocabularyTopic(db, set.topicId)) {
+      throw new Error('Invalid bundled vocabulary set.');
+    }
+    const saved = new Set((await listCards(db, set.topicId)).map(starterCardKey));
+    const insert = await db.prepareAsync('INSERT INTO cards (topic_id, term, definition) VALUES (?, ?, ?)');
+    try {
+      for (const card of set.cards) {
+        if (!card.term.trim() || !card.definition.trim()) throw new Error('Invalid bundled vocabulary card.');
+        const key = starterCardKey(card);
+        if (saved.has(key)) continue;
+        await insert.executeAsync(set.topicId, card.term, card.definition);
+        saved.add(key);
+      }
+    } finally {
+      await insert.finalizeAsync();
+    }
+    await db.runAsync('INSERT INTO vocabulary_starter_sets (set_id) VALUES (?)', set.id);
+  }
 }
 
 export function getVocabularyTopics(db: SQLiteDatabase) {
@@ -178,6 +211,10 @@ export async function recordVocabularyReview(db: SQLiteDatabase, cardId: number,
       dueDateForLevel(now, level), level, cardId);
     if (completedCardIds?.length) await recordCompletedReviewDay(transaction, 'scheduled', localReviewDay(now), completedCardIds);
   });
+}
+
+export async function deleteVocabularyCard(db: SQLiteDatabase, id: number) {
+  await db.runAsync('DELETE FROM cards WHERE id = ?', id);
 }
 
 export async function updateVocabularyCard(db: SQLiteDatabase, original: SavedCard, card: CardText) {

@@ -2,27 +2,55 @@
 
 ## Choose the time frame
 
-Use the **past simple** for a finished event in a finished past time frame. Use the **present perfect** for past experience or a past event connected to the present, when the time is not presented as a finished past period.
+Use the **past simple** for an event in a finished past period.
+
+Use the **present perfect** for a past experience or a result that matters now. The time period is not shown as finished.
 
 ![Tense timeline](assets/tense-timeline.png)
 
-Compare *The council opened the library in 2021* with *The council has opened a new library*. The first locates the opening in a finished year. The second announces a result that matters now.
+> **Example 1:** The council opened the library in 2021.
 
-## Form the tenses
+> **Example 2:** The council has opened a new library.
 
-- Past simple: subject + past form (*fell*, *increased*). For negatives and questions, use *did* + base verb (*did not rise*, *Did it rise?*).
-- Present perfect: subject + *have/has* + past participle (*has risen*, *have built*). Put *not* after the auxiliary or move it before the subject in a question.
+In Example 1, 2021 is a finished year. In Example 2, the new library is the result that matters now.
 
-## Read the time expressions
+## Make the forms
 
-*Yesterday*, *in 2019* and *last month* usually require the past simple. *Since* introduces a starting point and *for* a duration. When a situation continues now, use the present perfect: *The scheme has operated for five years*. A finished duration takes the past simple: *It operated for five years before it closed*.
+| Form | Past simple | Present perfect |
+| --- | --- | --- |
+| Statement | She went. | She has gone. |
+| Negative | She did not go. | She has not gone. |
+| Question | Did she go? | Has she gone? |
 
-*This year* can refer to an unfinished period. If the year or relevant period is over, use the past simple. Avoid assuming that a time expression alone determines the tense.
+After **did**, use the base verb. After **have/has**, use the past participle. For example, *go* becomes *went* in the past simple and *gone* in the present perfect.
+
+## Make the choice
+
+1. Find the time period. Is it finished, such as *last year*? Use the past simple.
+2. If there is no finished time, ask whether you are talking about experience or a result that matters now. Use the present perfect for either.
+3. If the situation continues now, use the present perfect. If it ended in the past, use the past simple.
+
+## Check time expressions
+
+| Expression | What to check |
+| --- | --- |
+| Yesterday, last month, in 2019 | These usually name a finished time. |
+| Since | This gives the start of a period. Check whether it continues now. |
+| For | This gives a length of time. Check whether it continues now. |
+| This year | Check whether the period you mean is still open. |
+
+> **Example 1:** The scheme has operated for five years.
+
+> **Example 2:** The scheme operated for five years before it closed.
+
+In Example 1, the scheme still operates. In Example 2, it closed, so the five-year period is finished.
 
 ## Apply it in IELTS
 
-In Writing Task 1, use the past simple for figures at specified past dates. In Speaking, introduce an experience with the present perfect, then give dated details in the past simple. For example, *I have visited a coastal town. I went there in April*.
+In Writing Task 1, use the past simple for figures at specific finished dates.
 
-## Recap
+In Speaking, you can introduce an experience with the present perfect, then give dated details in the past simple.
 
-Check whether the time period is finished and whether the situation connects to now. Use *have/has* with the past participle, and use the base verb after *did*.
+> **Example:** I have visited a coastal town. I went there in April.
+
+The first sentence introduces the experience. The second tells us when it happened.

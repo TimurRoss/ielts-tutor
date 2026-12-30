@@ -1,27 +1,41 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { useCallback, useRef, useState } from 'react';
+import { Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { Action, colors, Loading, Message, styles } from '../../src/ui';
 import { useVocabularyQuery } from '../../src/use-vocabulary-query';
-import { getCard, markVocabularyCardLearned, updateVocabularyCard } from '../../src/vocabulary-db';
+import { deleteVocabularyCard, getCard, markVocabularyCardLearned, updateVocabularyCard } from '../../src/vocabulary-db';
 
 export default function Flashcard() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const db = useSQLiteContext();
+  const router = useRouter();
+  const focused = useRef(false);
+  const currentId = useRef(id);
+  const busy = useRef(false);
+  const confirming = useRef(false);
+  currentId.current = id;
+  useFocusEffect(useCallback(() => {
+    focused.current = true;
+    return () => { focused.current = false; };
+  }, []));
   const [revision, setRevision] = useState(0);
+  const [deletedId, setDeletedId] = useState<number>();
   const result = useVocabularyQuery(useCallback(() => {
     const cardId = Number(id);
     return Number.isSafeInteger(cardId) && cardId > 0 ? getCard(db, cardId) : Promise.resolve(null);
   }, [db, id, revision]));
   const [showDefinition, setShowDefinition] = useState(false);
-  const card = result && 'data' in result ? result.data : null;
+  const loadedCard = result && 'data' in result ? result.data : null;
+  const card = loadedCard?.id === Number(id) && loadedCard.id !== deletedId ? loadedCard : null;
 
   const [draft, setDraft] = useState<{ term: string; definition: string }>();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
   async function save(change: () => Promise<void>, failure: string) {
+    if (busy.current) return;
+    busy.current = true;
     setSaving(true);
     setError('');
     try {
@@ -32,8 +46,41 @@ export default function Flashcard() {
       setError(problem instanceof Error && problem.message === 'This card changed. Reopen it and try again.'
         ? problem.message : failure);
     } finally {
+      busy.current = false;
       setSaving(false);
     }
+  }
+
+  function confirmDelete() {
+    if (!card || busy.current || confirming.current) return;
+    const target = card;
+    const targetId = String(target.id);
+    confirming.current = true;
+
+    async function deleteCard() {
+      confirming.current = false;
+      if (busy.current || !focused.current || currentId.current !== targetId) return;
+      busy.current = true;
+      setSaving(true);
+      setError('');
+      try {
+        await deleteVocabularyCard(db, target.id);
+        setDeletedId(target.id);
+        if (focused.current && currentId.current === targetId) {
+          router.dismissTo({ pathname: '/topic/[topicId]', params: { topicId: target.topicId } });
+        }
+      } catch {
+        if (focused.current && currentId.current === targetId) setError('Could not delete this card. Try again.');
+      } finally {
+        busy.current = false;
+        setSaving(false);
+      }
+    }
+
+    Alert.alert('Delete card?', 'This card and its review schedule will be permanently deleted.', [
+      { text: 'Cancel', style: 'cancel', onPress: () => { confirming.current = false; } },
+      { text: 'Delete', style: 'destructive', onPress: () => void deleteCard() },
+    ], { cancelable: true, onDismiss: () => { confirming.current = false; } });
   }
 
   return <ScrollView keyboardShouldPersistTaps="handled" style={styles.screen} contentContainerStyle={styles.content}>
@@ -81,6 +128,13 @@ export default function Flashcard() {
         setError('');
         setDraft({ term: card.term, definition: card.definition });
       }} />
+      <Pressable accessibilityRole="button" accessibilityState={{ disabled: saving }} disabled={saving}
+        onPress={confirmDelete} style={({ pressed }) => ({
+          minHeight: 48, borderRadius: 12, justifyContent: 'center', alignItems: 'center',
+          backgroundColor: colors.errorLight, opacity: saving ? 0.48 : pressed ? 0.76 : 1,
+        })}>
+        <Text style={[styles.label, { color: colors.error }]}>Delete card</Text>
+      </Pressable>
     </>}
   </ScrollView>;
 }

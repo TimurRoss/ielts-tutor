@@ -47,34 +47,37 @@ export async function saveStreakTargets(db: SQLiteDatabase, next: StreakTargets,
   });
 }
 
+export type DailyStudyActivity = { day: string; grammar: number; cards: number; reviewLogged: number };
+
+export function listStudyActivity(db: SQLiteDatabase, through: string) {
+  return db.getAllAsync<DailyStudyActivity>(`
+    WITH activity AS (
+      SELECT completed_on AS day, COUNT(*) AS grammar, 0 AS cards, 0 AS reviewLogged
+      FROM grammar_sessions GROUP BY completed_on
+      UNION ALL
+      SELECT days.completed_on, 0, COUNT(cards.card_id), 1
+      FROM vocabulary_review_days AS days
+      LEFT JOIN vocabulary_reviewed_cards AS cards ON cards.completed_on = days.completed_on
+      GROUP BY days.completed_on
+    )
+    SELECT day, SUM(grammar) AS grammar, SUM(cards) AS cards, MAX(reviewLogged) AS reviewLogged
+    FROM activity WHERE day <= ? GROUP BY day ORDER BY day
+  `, through);
+}
+
 export async function getStudyProgress(db: SQLiteDatabase, now = new Date()) {
   const today = localReviewDay(now);
-  const [history, rows] = await Promise.all([
-    listTargets(db),
-    db.getAllAsync<{ day: string; grammar: number; cards: number }>(`
-      WITH activity AS (
-        SELECT completed_on AS day, COUNT(*) AS grammar, 0 AS cards
-        FROM grammar_sessions GROUP BY completed_on
-        UNION ALL
-        SELECT days.completed_on, 0, MAX(1, COUNT(cards.card_id))
-        FROM vocabulary_review_days AS days
-        LEFT JOIN vocabulary_reviewed_cards AS cards ON cards.completed_on = days.completed_on
-        GROUP BY days.completed_on
-      )
-      SELECT day, SUM(grammar) AS grammar, SUM(cards) AS cards
-      FROM activity WHERE day <= ? GROUP BY day
-    `, today),
-  ]);
+  const [history, rows] = await Promise.all([listTargets(db), listStudyActivity(db, today)]);
   const progress = deriveStudyProgress(rows.map(row => {
     const targets = activeStreakTargets(history, row.day);
-    return { day: row.day, grammar: row.grammar >= targets.grammar, review: row.cards >= targets.cards };
+    return { day: row.day, grammar: row.grammar >= targets.grammar, review: Math.max(row.cards, row.reviewLogged) >= targets.cards };
   }), now);
   const todayActivity = rows.find(row => row.day === today);
   return {
     ...progress,
     targets: activeStreakTargets(history, today),
     grammarCount: todayActivity?.grammar ?? 0,
-    reviewedCount: todayActivity?.cards ?? 0,
+    reviewedCount: Math.max(todayActivity?.cards ?? 0, todayActivity?.reviewLogged ?? 0),
   };
 }
 
