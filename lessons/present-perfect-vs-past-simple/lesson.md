@@ -2,17 +2,17 @@
 
 ## Choose the time frame
 
-Use the **past simple** for an event in a finished past period.
+Use the **past simple** for an event in a finished past period. Use the **present perfect** for experience up to now or a result that matters now.
 
-Use the **present perfect** for a past experience or a result that matters now. The time period is not shown as finished.
-
-![Tense timeline](assets/tense-timeline.png)
+![Tense timeline showing a finished past period and a period extending to now](assets/tense-timeline.png)
 
 > **Example 1:** The council opened the library in 2021.
 
 > **Example 2:** The council has opened a new library.
 
-In Example 1, 2021 is a finished year. In Example 2, the new library is the result that matters now.
+Example 1 names a finished year. Example 2 reports a result that matters now.
+
+<!-- page -->
 
 ## Make the forms
 
@@ -22,35 +22,56 @@ In Example 1, 2021 is a finished year. In Example 2, the new library is the resu
 | Negative | She did not go. | She has not gone. |
 | Question | Did she go? | Has she gone? |
 
-After **did**, use the base verb. After **have/has**, use the past participle. For example, *go* becomes *went* in the past simple and *gone* in the present perfect.
+After *did*, use the base verb. After *have* or *has*, use the past participle.
 
-## Make the choice
+> **Example:** Have you visited the museum?
 
-1. Find the time period. Is it finished, such as *last year*? Use the past simple.
-2. If there is no finished time, ask whether you are talking about experience or a result that matters now. Use the present perfect for either.
-3. If the situation continues now, use the present perfect. If it ended in the past, use the past simple.
+This asks about experience without naming a finished time. If you say when, use the past simple for that event.
 
-## Check time expressions
+<!-- page -->
 
-| Expression | What to check |
-| --- | --- |
-| Yesterday, last month, in 2019 | These usually name a finished time. |
-| Since | This gives the start of a period. Check whether it continues now. |
-| For | This gives a length of time. Check whether it continues now. |
-| This year | Check whether the period you mean is still open. |
+## Check whether it continues
 
-> **Example 1:** The scheme has operated for five years.
+> **Example 1:** The centre has offered classes for five years.
 
-> **Example 2:** The scheme operated for five years before it closed.
+The centre still offers classes. Use *for* with a duration and *since* with a starting point.
 
-In Example 1, the scheme still operates. In Example 2, it closed, so the five-year period is finished.
+> **Example 2:** The centre offered classes for five years before it closed.
+
+The period is finished, so use the past simple.
+
+1. Find the time frame. A finished date or period usually takes the past simple.
+2. For experience, a present result or a continuing state, consider the present perfect.
+3. Check whether a period such as *this week* is still open.
+
+<!-- hard -->
+<!-- page -->
+
+## Move from experience to detail
+
+An experience can introduce a story. Switch to the past simple when you give a finished time or ask when the event happened.
+
+> **Example:** I have attended a conference. I attended one in June.
+
+The first sentence introduces experience. The second identifies a finished event.
+
+<!-- page -->
+
+## Check the speaker's frame
+
+The same duration can describe a continuing or a finished situation. Look for context that tells you which one the speaker means.
+
+> **Example 1:** They have owned the café for ten years.
+
+They still own it.
+
+> **Example 2:** They owned the café for ten years before selling it.
+
+The ownership ended. A past event can still have consequences now and take the past simple when its date is specified.
+<!-- /hard -->
 
 ## Apply it in IELTS
 
-In Writing Task 1, use the past simple for figures at specific finished dates.
-
-In Speaking, you can introduce an experience with the present perfect, then give dated details in the past simple.
+In Writing Task 1, use the past simple for figures from finished dates. In Speaking, introduce an experience with the present perfect and give dated details in the past simple.
 
 > **Example:** I have visited a coastal town. I went there in April.
-
-The first sentence introduces the experience. The second tells us when it happened.

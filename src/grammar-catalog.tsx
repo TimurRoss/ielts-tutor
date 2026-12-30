@@ -27,7 +27,7 @@ export function GrammarCatalog({ search }: { search: string }) {
   const topics = editing ? allTopics : allTopics.filter(topic => topic.title.toLowerCase().includes(query));
   const completed = topics.filter(isGrammarTopicComplete);
   const upcoming = topics.filter(topic => !isGrammarTopicComplete(topic));
-  const nextId = allTopics.find(topic => !isGrammarTopicComplete(topic))?.id;
+  const nextTopic = allTopics.find(topic => !isGrammarTopicComplete(topic));
   const recommendations = completed.filter(topic => topic.recommended);
   const due = completed.filter(topic => topic.reviewDueOn && topic.reviewDueOn <= today && topic.reviewDifficulty);
 
@@ -51,16 +51,16 @@ export function GrammarCatalog({ search }: { search: string }) {
   }
 
   function topicRow(topic: GrammarTopicStatus, index: number, done: boolean) {
-    const next = topic.id === nextId;
+    const next = topic.id === nextTopic?.id;
     const selected = topic.id === selectedId;
-    const badge = done ? 'COMPLETED' : next ? 'NEXT' : '';
+    const badge = done ? 'COMPLETED' : next ? 'NEXT' : 'LOCKED';
     return <View style={local.topicBlock} key={topic.id}>
       <View style={[local.row, done && local.completed, selected && local.selected, editing && !done && local.editRow]}>
-        <Pressable accessibilityRole="button" accessibilityLabel={topic.title} accessibilityState={{ expanded: selected, disabled: editing }}
+        <Pressable accessibilityRole="button" accessibilityLabel={`${topic.title}, ${badge.toLowerCase()}`} accessibilityState={{ expanded: selected, disabled: editing }}
           style={local.topicAction} disabled={editing} onPress={() => setSelectedId(selected ? undefined : topic.id)}>
           <View style={[local.tile, done && local.completedTile]}><Text style={[local.tileText, done && local.white]}>{done ? '✓' : index + 1}</Text></View>
           <Text style={[local.topicName, done && local.completedText]}>{topic.title}</Text>
-          {!editing && (badge ? <Text style={[local.badge, done && local.completedBadge]}>{badge}</Text> : <Text style={local.chevron}>›</Text>)}
+          {!editing && (badge ? <Text style={[local.badge, done && local.completedBadge, !topic.available && local.lockedBadge]}>{badge}</Text> : <Text style={local.chevron}>›</Text>)}
         </Pressable>
         {editing && !done && <View style={local.actions}>
           <Pressable accessibilityRole="button" accessibilityLabel={`Move ${topic.title} up`} disabled={busy || index === 0}
@@ -72,7 +72,8 @@ export function GrammarCatalog({ search }: { search: string }) {
       {!editing && selected && <View style={styles.panel}>
         {!!topic.summary && <Text style={styles.body}>{topic.summary}</Text>}
         {topic.reviewDueOn && topic.reviewDueOn > today && <Text style={styles.body}>Next follow-up: {topic.reviewDueOn}</Text>}
-        {grammarDifficulties.map(difficulty => {
+        {!topic.available && <Text style={styles.body}>Pass {nextTopic?.title ?? 'the next topic'} to continue through the grammar path.</Text>}
+        {topic.available && grammarDifficulties.map(difficulty => {
           const label = difficulty === 'medium' ? 'Medium' : 'Hard';
           const alreadyCompleted = difficulty === 'medium' ? topic.mediumDone : topic.hardDone;
           return <Action key={difficulty} label={`${alreadyCompleted ? 'Repeat' : 'Start'} ${label}`}
@@ -138,7 +139,7 @@ const local = StyleSheet.create({
   tileText: { ...font, color: colors.blueText, fontSize: 12, fontWeight: '700' }, completedTile: { backgroundColor: '#08795B' }, white: { color: colors.surface },
   topicName: { ...font, color: colors.text, fontSize: 14, flexShrink: 1, flexGrow: 1 }, completedText: { color: '#086447' },
   badge: { ...font, color: colors.surface, fontWeight: '700', fontSize: 9, backgroundColor: colors.blue, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 5 },
-  completedBadge: { backgroundColor: '#08795B' }, chevron: { color: colors.muted, fontSize: 18 },
+  completedBadge: { backgroundColor: '#08795B' }, lockedBadge: { backgroundColor: colors.muted }, chevron: { color: colors.muted, fontSize: 18 },
   actions: { flexDirection: 'row', gap: 4 }, move: { width: 39, height: 44, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.blueLight, borderRadius: 10 },
   disabled: { opacity: 0.4 },
 });

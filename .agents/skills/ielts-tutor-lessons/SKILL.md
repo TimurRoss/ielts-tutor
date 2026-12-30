@@ -11,6 +11,7 @@ Read `lessons/README.md` for the file format and look at the closest existing to
 
 - Use English and original explanations, examples, and exercises. Clarify any requested exception for authored translation prompts.
 - Build the lesson around a single useful distinction or construction. Explain when to use it, show its form, and contrast examples where the choice changes the meaning. Put IELTS applications under `## Apply it in IELTS` so the app renders them in the Examples step.
+- Give Theory one teaching point per page. Choose page boundaries with `<!-- page -->` and put Hard-only theory or examples in `<!-- hard -->` blocks. Use the copyable template linked from `lessons/README.md`.
 - Use short paragraphs, plain vocabulary, numbered decision steps, and narrow tables. Use an individual labeled example block for each sentence and put the comparison below the blocks. Follow the Markdown conventions in `lessons/README.md`.
 - When a graph or diagram helps explain a rule, use a local PNG with readable labels and meaningful alt text. Prefer portrait assets and preview them at phone width and in the full-screen viewer.
 - Plan Medium around a limited set of core uses. Teach those uses in plain language. For Hard, include the core uses and explicitly teach the additional conditions, exceptions, or cases before testing them.

@@ -1,6 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { getGrammarLesson, grammarLessons } from './grammar-content';
-import { followUpIntervals, repeatMistakeCount, repeatSessionCount, type Difficulty, type GrammarAnswer, type GrammarExercise, type GrammarQuestion, type SessionKind } from './grammar';
+import { defaultGrammarPassMarks, followUpIntervals, summarizeGrammarTest, repeatMistakeCount, repeatSessionCount, type Difficulty, type GrammarAnswer, type GrammarExercise, type GrammarQuestion, type SessionKind } from './grammar';
 import { localReviewDay } from './review';
 
 export type GrammarTopicStatus = {
@@ -12,6 +12,7 @@ export type GrammarTopicStatus = {
   reviewDueOn: string | null;
   reviewDifficulty: Difficulty | null;
   recommended: boolean;
+  available: boolean;
 };
 
 type GrammarResult = {
@@ -20,6 +21,7 @@ type GrammarResult = {
   difficulty: Difficulty;
   kind: SessionKind;
   answers: GrammarAnswer[];
+  passMark?: number;
 };
 
 export async function initializeGrammar(db: SQLiteDatabase) {
@@ -35,7 +37,8 @@ export async function initializeGrammar(db: SQLiteDatabase) {
       difficulty TEXT NOT NULL,
       kind TEXT NOT NULL,
       completed_on TEXT NOT NULL,
-      mastered INTEGER NOT NULL
+      mastered INTEGER NOT NULL,
+      pass_mark INTEGER
     );
     CREATE INDEX IF NOT EXISTS grammar_sessions_topic ON grammar_sessions (topic_id, sequence);
     CREATE INDEX IF NOT EXISTS grammar_sessions_completed_on ON grammar_sessions (completed_on);
@@ -47,6 +50,10 @@ export async function initializeGrammar(db: SQLiteDatabase) {
       PRIMARY KEY (session_sequence, topic_id, exercise_id)
     );
     CREATE INDEX IF NOT EXISTS grammar_answers_topic ON grammar_answers (topic_id, session_sequence);
+    CREATE TABLE IF NOT EXISTS grammar_pass_marks (
+      difficulty TEXT PRIMARY KEY CHECK (difficulty IN ('medium', 'hard')),
+      mark INTEGER NOT NULL CHECK (mark BETWEEN 1 AND 100)
+    );
     CREATE TABLE IF NOT EXISTS grammar_follow_ups (
       topic_id TEXT PRIMARY KEY NOT NULL,
       step INTEGER NOT NULL,
@@ -55,6 +62,12 @@ export async function initializeGrammar(db: SQLiteDatabase) {
     );
   `);
   await db.withExclusiveTransactionAsync(async transaction => {
+    const columns = await transaction.getAllAsync<{ name: string }>('PRAGMA table_info(grammar_sessions)');
+    if (!columns.some(column => column.name === 'pass_mark')) {
+      await transaction.execAsync('ALTER TABLE grammar_sessions ADD COLUMN pass_mark INTEGER');
+      // Earlier versions unlocked the path after a completed lesson.
+      await transaction.execAsync("UPDATE grammar_sessions SET pass_mark = 0 WHERE kind = 'lesson'");
+    }
     for (const lesson of grammarLessons) {
       await transaction.runAsync(`
         INSERT OR IGNORE INTO grammar_syllabus (topic_id, position)
@@ -64,6 +77,20 @@ export async function initializeGrammar(db: SQLiteDatabase) {
   });
 }
 
+export async function getGrammarPassMarks(db: SQLiteDatabase) {
+  const rows = await db.getAllAsync<{ difficulty: Difficulty; mark: number }>('SELECT difficulty, mark FROM grammar_pass_marks');
+  const marks = { ...defaultGrammarPassMarks };
+  for (const row of rows) marks[row.difficulty] = row.mark;
+  return marks;
+}
+
+export async function saveGrammarPassMarks(db: SQLiteDatabase, marks: Record<Difficulty, number>) {
+  await db.runAsync(`
+    INSERT INTO grammar_pass_marks (difficulty, mark) VALUES ('medium', ?), ('hard', ?)
+    ON CONFLICT(difficulty) DO UPDATE SET mark = excluded.mark
+  `, marks.medium, marks.hard);
+}
+
 export async function listGrammarSyllabus(db: SQLiteDatabase): Promise<GrammarTopicStatus[]> {
   const rows = await db.getAllAsync<{
     id: string; mediumDone: number | null; hardDone: number | null;
@@ -71,8 +98,8 @@ export async function listGrammarSyllabus(db: SQLiteDatabase): Promise<GrammarTo
   }>(`
     WITH lesson_progress AS (
       SELECT topic_id,
-        MAX(difficulty = 'medium') AS medium_done,
-        MAX(difficulty = 'hard') AS hard_done,
+        MAX(difficulty = 'medium' AND (pass_mark = 0 OR mastered = 1)) AS medium_done,
+        MAX(difficulty = 'hard' AND (pass_mark = 0 OR mastered = 1)) AS hard_done,
         MAX(CASE WHEN mastered = 1 THEN sequence ELSE 0 END) AS mastery
       FROM grammar_sessions WHERE kind = 'lesson'
       GROUP BY topic_id
@@ -93,10 +120,14 @@ export async function listGrammarSyllabus(db: SQLiteDatabase): Promise<GrammarTo
     LEFT JOIN repeat_topics ON repeat_topics.topic_id = syllabus.topic_id
     ORDER BY syllabus.position, syllabus.topic_id
   `, repeatMistakeCount, repeatSessionCount);
+  let foundUpcoming = false;
   return rows.flatMap(row => {
     const lesson = getGrammarLesson(row.id);
     if (!lesson) return [];
-    return [{ ...row, title: lesson.title, summary: lesson.summary,
+    const completed = !!row.mediumDone || !!row.hardDone;
+    const available = completed || !foundUpcoming;
+    if (!completed) foundUpcoming = true;
+    return [{ ...row, title: lesson.title, summary: lesson.summary, available,
       mediumDone: !!row.mediumDone, hardDone: !!row.hardDone, recommended: !!row.recommended }];
   });
 }
@@ -109,7 +140,7 @@ export async function moveUpcomingGrammarTopic(db: SQLiteDatabase, topicId: stri
   await db.withExclusiveTransactionAsync(async transaction => {
     const rows = await transaction.getAllAsync<{ id: string; position: number }>(`
       SELECT topic_id AS id, position FROM grammar_syllabus AS syllabus
-      WHERE NOT EXISTS (SELECT 1 FROM grammar_sessions WHERE topic_id = syllabus.topic_id AND kind = 'lesson')
+      WHERE NOT EXISTS (SELECT 1 FROM grammar_sessions WHERE topic_id = syllabus.topic_id AND kind = 'lesson' AND (pass_mark = 0 OR mastered = 1))
       ORDER BY position, topic_id
     `);
     const upcoming = rows.filter(row => getGrammarLesson(row.id));
@@ -149,27 +180,29 @@ export async function loadGrammarSession(db: SQLiteDatabase, topicId: string, di
     `, topicId, difficulty, localReviewDay(now));
     if (!due) return null;
     const questions = followUpSet(lesson.reviewExercises[difficulty], due.step).map(exercise => makeQuestion(exercise, topicId));
-    return { lesson, recap: [], questions };
+    return { lesson, recap: [], questions, passMark: null };
   }
-  const completed = await db.getAllAsync<{ id: string; attempts: number }>(`
-    SELECT sessions.topic_id AS id, (
+  if (!(await listGrammarSyllabus(db)).some(topic => topic.id === topicId && topic.available)) return null;
+  const passMark = (await getGrammarPassMarks(db))[difficulty];
+  const completed = await db.getAllAsync<{ id: string; attempts: number; hardDone: number }>(`
+    SELECT sessions.topic_id AS id, MAX(sessions.difficulty = 'hard') AS hardDone, (
       SELECT COUNT(DISTINCT answers.session_sequence) FROM grammar_answers AS answers
       JOIN grammar_sessions AS recap_sessions ON recap_sessions.sequence = answers.session_sequence
       WHERE answers.topic_id = sessions.topic_id AND recap_sessions.topic_id != answers.topic_id
     ) AS attempts
     FROM grammar_sessions AS sessions
-    WHERE sessions.kind = 'lesson' AND sessions.topic_id != ?
+    WHERE sessions.kind = 'lesson' AND (sessions.pass_mark = 0 OR sessions.mastered = 1) AND sessions.topic_id != ?
     GROUP BY sessions.topic_id ORDER BY MAX(sessions.sequence) DESC
   `, topicId);
   const completedTopics = completed.filter(item => getGrammarLesson(item.id)).slice(0, 2);
   const recap: GrammarQuestion[] = completedTopics.flatMap(item => {
     const other = getGrammarLesson(item.id);
     if (!other) return [];
-    const pool = other.reviewExercises[difficulty];
+    const pool = other.reviewExercises[difficulty === 'hard' && item.hardDone ? 'hard' : 'medium'];
     const question = pool.length ? pool[item.attempts % pool.length] : undefined;
     return question ? [makeQuestion(question, other.id)] : [];
   });
-  return { lesson, recap, questions: lesson.exercises[difficulty].map(exercise => makeQuestion(exercise, topicId)) };
+  return { lesson, recap, passMark, questions: lesson.exercises[difficulty].map(exercise => makeQuestion(exercise, topicId)) };
 }
 
 export async function saveGrammarSession(db: SQLiteDatabase, result: GrammarResult, now = new Date()) {
@@ -178,10 +211,18 @@ export async function saveGrammarSession(db: SQLiteDatabase, result: GrammarResu
   if (!lesson) throw new Error('Grammar topic not found.');
   const topicAnswers = answers.filter(answer => answer.topicId === topicId);
   const today = localReviewDay(now);
-  const mastered = kind === 'lesson' && topicAnswers.every(answer => answer.correct);
+  const passMark = kind === 'lesson' ? result.passMark ?? defaultGrammarPassMarks[difficulty] : null;
+  if (passMark !== null && (!Number.isInteger(passMark) || passMark < 1 || passMark > 100)) {
+    throw new Error('Invalid grammar pass mark.');
+  }
+  const mastered = passMark !== null && summarizeGrammarTest(topicAnswers.filter(answer => answer.correct).length, topicAnswers.length, passMark).passed;
   await db.withExclusiveTransactionAsync(async transaction => {
     const recorded = await transaction.getFirstAsync('SELECT 1 FROM grammar_sessions WHERE id = ?', result.id);
     if (recorded) return;
+
+    if (kind === 'lesson' && !(await listGrammarSyllabus(transaction)).some(topic => topic.id === topicId && topic.available)) {
+      throw new Error('This grammar topic is locked.');
+    }
 
     const followUp = await transaction.getFirstAsync<{ step: number; dueOn: string | null; difficulty: Difficulty }>(`
       SELECT step, due_on AS dueOn, difficulty FROM grammar_follow_ups WHERE topic_id = ?
@@ -197,18 +238,18 @@ export async function saveGrammarSession(db: SQLiteDatabase, result: GrammarResu
     }
 
     const session = await transaction.runAsync(`
-      INSERT INTO grammar_sessions (id, topic_id, difficulty, kind, completed_on, mastered) VALUES (?, ?, ?, ?, ?, ?)
-    `, result.id, topicId, difficulty, kind, today, Number(mastered));
+      INSERT INTO grammar_sessions (id, topic_id, difficulty, kind, completed_on, mastered, pass_mark) VALUES (?, ?, ?, ?, ?, ?, ?)
+    `, result.id, topicId, difficulty, kind, today, Number(mastered), passMark);
     for (const answer of answers) {
       await transaction.runAsync(`
         INSERT INTO grammar_answers (session_sequence, topic_id, exercise_id, correct) VALUES (?, ?, ?, ?)
       `, session.lastInsertRowId, answer.topicId, answer.exerciseId, Number(answer.correct));
     }
 
-    if (!followUp) {
+    if (!followUp && mastered) {
       await transaction.runAsync('INSERT INTO grammar_follow_ups (topic_id, step, due_on, difficulty) VALUES (?, 0, ?, ?)',
         topicId, localReviewDay(now, followUpIntervals[0]), difficulty);
-    } else if (kind === 'follow-up') {
+    } else if (followUp && kind === 'follow-up') {
       const step = followUp.step + 1;
       const interval = followUpIntervals[step];
       await transaction.runAsync('UPDATE grammar_follow_ups SET step = ?, due_on = ? WHERE topic_id = ?',

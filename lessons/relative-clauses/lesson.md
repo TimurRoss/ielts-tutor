@@ -2,26 +2,77 @@
 
 ## Identify the noun
 
-A relative clause adds information about a noun. Use *who* for people, *which* for things, and *that* for people or things in defining clauses. Use *whose* to show possession and *where* for a place when the clause describes what happens there.
+A relative clause adds information about a noun. A defining clause identifies which person or thing you mean. It normally has no commas.
 
-*The researchers who collected the data published a report.* The clause identifies which researchers published it.
+> **Example:** The students who attended the workshop completed the survey.
 
-## Defining and non-defining clauses
+The clause identifies the students who attended. Other students may not have completed the survey.
 
-A **defining** clause identifies the noun and normally has no commas. *The students who attended the workshop completed the survey.* This refers to the students who attended.
+| Relative word | Common use |
+| --- | --- |
+| who | people |
+| which | things |
+| that | people or things in defining clauses |
+| where | places |
+| when | times |
+| whose | possession |
 
-A **non-defining** clause adds supplementary information and is set off by commas. *The library, which opened in 2018, now offers evening classes.* The library is already identified. Use *who* or *which* here, and avoid *that* in this construction.
+> **Example:** The tutor whose notes we used teaches history.
 
-## Check the pronoun's role
+The notes belong to the tutor.
 
-In a defining clause, an object relative pronoun can often be omitted. *The report that the team published* can become *the report the team published*. Keep the pronoun when it is the subject: *the team that published the report*.
+<!-- page -->
 
-Avoid repeating the object: write *the report that the team published*, without an extra *it*. In formal writing, a preposition can precede *which* or *whom*: *the methods through which data were collected*.
+## Add extra information
+
+A non-defining clause adds information about someone or something already identified. Separate it with commas. Use *who* for people or *which* for things. Keep the relative word and avoid *that* here.
+
+> **Example:** Maya, who teaches history, spoke first.
+
+We already know which person is meant. The clause adds her role.
+
+1. Ask whether the reader needs the clause to identify the noun.
+2. If yes, use a defining clause without commas.
+3. If the noun is already identified, use a non-defining clause with commas.
+
+<!-- page -->
+
+## Check the word's role
+
+> **Example 1:** The report that we reviewed was clear.
+
+> **Example 2:** The team that reviewed the report met on Friday.
+
+In Example 1, *that* is the object of *reviewed*. You can omit it in a defining clause. In Example 2, *that* is the subject of *reviewed*, so keep it. Never repeat the object with an extra *it* or *them*.
+
+<!-- hard -->
+<!-- page -->
+
+## Track meaning and structure
+
+Look inside the relative clause for its verb and subject. If another noun or pronoun is already the subject, the relative word may be the object. Omission is possible only in a defining clause.
+
+> **Example 1:** The survey the team designed included ten questions.
+
+*The team* is the subject of *designed*. The omitted word represents the survey.
+
+> **Example 2:** The survey, which the team designed, included ten questions.
+
+The survey is already identified. Even though *which* is an object, keep it in this non-defining clause.
+
+> **Example 3:** We visited the centre where the interviews took place.
+
+*Where* links the interviews to a place. Use *when* for a time and *whose* for possession.
+
+In formal writing, a preposition can come before *whom* for a person or *which* for a thing. Keep the relative word after the preposition.
+
+> **Example:** The researcher with whom I spoke led the study.
+
+> **Example:** The method by which we measured demand was reliable.
+<!-- /hard -->
 
 ## Apply it in IELTS
 
-In Writing Task 2, use a defining clause to specify a group and a non-defining clause to add context. In Speaking, keep clauses short enough for the listener to follow the main idea.
+In Writing Task 2, defining clauses help specify a group. Non-defining clauses can add context about an identified place. In Speaking, use short clauses to describe people and locations.
 
-## Recap
-
-Ask whether the clause identifies the noun or adds extra information. Use commas for supplementary clauses, and omit a relative pronoun only when its grammatical role allows it.
+> **Example:** Cities that provide frequent bus services can reduce pressure on roads.

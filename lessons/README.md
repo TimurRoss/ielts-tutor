@@ -14,3 +14,11 @@ Each topic uses an English, kebab-case folder name as its stable ID. Register th
 - Put each example on its own blockquote line using `> **Example:** Your sentence.` or `> **Example 1:** Your sentence.` Put the comparison or explanation in a separate paragraph.
 - Prefer portrait images with labels readable on a phone. Keep reference captions short and reserve the top-right corner for the expand control.
 - For a transformation question, set optional `cue` to the supplied word or phrase the learner must transform. The app displays it in a colored frame.
+
+## Theory pages and difficulty
+
+- Add a standalone `<!-- page -->` line wherever a new Theory page begins. With no separator, Theory is one page. Keep each page focused on one teaching point and give it a heading.
+- Put Hard-only material between standalone `<!-- hard -->` and `<!-- /hard -->` lines. The app shows shared material in both modes and adds these blocks in Hard. For a Hard-only page, put the page separator inside the Hard block.
+- Keep `## Apply it in IELTS` outside Hard blocks. It starts the single Examples screen. You can include Hard-only examples below it.
+- Give each mode 15–30 scored questions. Map questions to what the learner saw at that difficulty. Quick recap stays separate from the test score.
+- Use the [copyable lesson template](../docs/grammar-lesson-template.md) and the [pilot lesson](present-perfect-vs-past-simple/lesson.md) as a rendered-content example. Image alt text is also the visible caption.

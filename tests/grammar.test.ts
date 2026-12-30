@@ -1,4 +1,4 @@
-import { gradeGrammarAnswer, grammarDifficulties, type Difficulty, type GrammarExercise } from '../src/grammar';
+import { gradeGrammarAnswer, grammarDifficulties, parseGrammarPassMark, splitGrammarLesson, summarizeGrammarTest, type Difficulty, type GrammarExercise } from '../src/grammar';
 
 const bundles: Record<Difficulty, GrammarExercise[]>[][] = [
   [require('../lessons/present-perfect-vs-past-simple/exercises.json'), require('../lessons/present-perfect-vs-past-simple/review-exercises.json')],
@@ -28,8 +28,9 @@ test('every bundled topic has independent exercises at both difficulties', () =>
   for (const [main, followUp] of bundles) {
     const ids = new Set<string>();
     for (const level of grammarDifficulties) {
-      expect(main[level].length).toBeGreaterThanOrEqual(6);
-      expect(followUp[level].length).toBeGreaterThanOrEqual(6);
+      expect(main[level].length).toBeGreaterThanOrEqual(15);
+      expect(main[level].length).toBeLessThanOrEqual(30);
+      expect(followUp[level].length).toBe(6);
       for (const question of [...main[level], ...followUp[level]]) {
         expect(ids.has(question.id)).toBe(false);
         ids.add(question.id);
@@ -41,4 +42,22 @@ test('every bundled topic has independent exercises at both difficulties', () =>
       }
     }
   }
+});
+
+
+test('keeps Examples separate and hides a Hard-only theory page in Medium', () => {
+  const text = '# Title\r\n\r\n## Main\r\nText\r\n<!-- page -->\r\n## Key points\r\nMore\r\n<!-- hard -->\r\n<!-- page -->\r\n## Extra\r\nDetail\r\n<!-- /hard -->\r\n## Apply it in IELTS\r\nShared';
+  expect(splitGrammarLesson(text, 'medium')).toEqual({ theory: ['## Main\nText', '## Key points\nMore'], examples: '## Apply it in IELTS\nShared' });
+  expect(splitGrammarLesson(text, 'hard').theory).toHaveLength(3);
+  expect(splitGrammarLesson('# Title\n\nOne page', 'medium')).toEqual({ theory: ['One page'], examples: '' });
+});
+
+test('checks the exact pass mark before displaying a whole percentage', () => {
+  expect(summarizeGrammarTest(10, 15, 70)).toEqual({ percent: 66, minimumCorrect: 11, passed: false });
+  expect(summarizeGrammarTest(11, 15, 70).passed).toBe(true);
+  expect(summarizeGrammarTest(12, 15, 80).passed).toBe(true);
+  expect(summarizeGrammarTest(1, 3, 34).passed).toBe(false);
+  expect(parseGrammarPassMark('100')).toBe(100);
+  expect(parseGrammarPassMark('0')).toBeNull();
+  expect(parseGrammarPassMark('70.5')).toBeNull();
 });

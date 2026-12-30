@@ -9,6 +9,16 @@
 - Let learners move backward and forward between Theory and Examples. After starting the test, require a submitted answer before advancing. Keep previous questions and lesson pages unavailable within the active attempt.
 - Frame the supplied word to transform in gap questions, such as `undertake`. Leave the blank and the answer field separate.
 
+## Universal lesson Markdown
+
+- Give Tutor one documented Markdown format for lesson content. Use standard Markdown for headings, paragraphs, numbered steps, tables, and images. Use `> **Example:** ...` (or `> **Example 1:** ...`) for a separate example. Include meaningful alt text for every image and explain how to add a visible caption when needed.
+- Keep styling in the shared app renderer. It turns example blocks into orange callouts, formats tables for phone screens, and renders images with their descriptions and a full-screen control. The lesson author writes content using the documented block types.
+- Use the [copyable template](grammar-lesson-template.md) and the pilot lesson to check the authoring structure. A standalone `<!-- page -->` starts a new Theory page. Put additional Hard material in `<!-- hard -->` blocks. Examples remains a separate screen.
+
+## Grammar research before lesson authoring
+
+- Use the [grammar research packet](../research/grammar/arena-research-brief.md) to assign the first topic dossiers to a Codex subagent on GPT-6 Luna with medium reasoning. The same packet can be used for later research through Pi and Arena. Review the dossiers before Tutor writes lessons with the existing lesson skill.
+
 ## Topic tests and progression
 
 - Define a smaller set of core uses for Medium. Teach those uses and test only those uses. Hard includes the core uses and adds uses or exceptions that its own test also covers.

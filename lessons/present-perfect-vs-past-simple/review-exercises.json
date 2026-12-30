@@ -1,18 +1,18 @@
 {
   "medium": [
-    {"id":"tense-rm1","prompt":"The school ___ the course last September during its autumn open day.","options":["introduced","has introduced","have introduced"],"answer":"introduced","explanation":"Last September is a finished past time."},
-    {"id":"tense-rm2","prompt":"Complete with the present perfect of build: The town has a new clinic because it ___ one beside the station.","answer":"has built","explanation":"The clause describes a completed action with a present result."},
-    {"id":"tense-rm3","prompt":"Complete with the past simple of send: The lecturer ___ the slides yesterday.","answer":"sent","explanation":"Yesterday places the action in a finished past period."},
+    {"id":"tense-rm1","prompt":"The school ___ the course last September.","options":["introduced","has introduced","have introduced"],"answer":"introduced","explanation":"Last September is a finished past time."},
+    {"id":"tense-rm2","prompt":"The town has a new clinic now. Complete with build in the present perfect: It ___ one beside the station.","cue":"build","answer":"has built","explanation":"The completed action has a result that matters now."},
+    {"id":"tense-rm3","prompt":"Complete with the past simple of send: The lecturer ___ the slides yesterday.","cue":"send","answer":"sent","explanation":"Yesterday places the action in a finished past period."},
     {"id":"tense-rm4","prompt":"The club is still active. It ___ weekly meetings since 2022.","options":["has held","held","have held"],"answer":"has held","explanation":"The meetings continue within a period extending to now."},
-    {"id":"tense-rm5","prompt":"Complete with the base form of write: Did the team ___ a report last year?","answer":"write","explanation":"Did carries the past tense, so the main verb stays in its base form."},
+    {"id":"tense-rm5","prompt":"Complete with the base form of write: Did the team ___ a report last year?","cue":"write","answer":"write","explanation":"Did carries the past tense, so the main verb stays in the base form."},
     {"id":"tense-rm6","prompt":"Which question asks about experience without specifying a finished time?","options":["Have you studied abroad?","Did you study abroad in 2020?","Were you abroad last year?"],"answer":"Have you studied abroad?","explanation":"The present perfect asks about experience up to now."}
   ],
   "hard": [
     {"id":"tense-rh1","prompt":"The 2020 report compared two years. The population ___ by 12% between 2018 and 2020.","options":["rose","has risen","has rose"],"answer":"rose","explanation":"The dated comparison is complete, so use the past simple."},
-    {"id":"tense-rh2","prompt":"Complete with the present perfect of take: Since the project began, the team ___ three samples and is still collecting more.","answer":"has taken","explanation":"The count covers an unfinished period up to now."},
+    {"id":"tense-rh2","prompt":"Since the project began, the team ___ three samples and is still collecting more. Use take in the present perfect.","cue":"take","answer":"has taken","explanation":"The count covers an unfinished period up to now."},
     {"id":"tense-rh3","prompt":"The factory closed in 2016. During its final year, output ___ by 8%.","options":["fell","has fallen","has fell"],"answer":"fell","explanation":"The factory's final year is a completed past period."},
-    {"id":"tense-rh4","prompt":"Complete with the present perfect of exceed: The current campaign ___ its target twice so far and continues this month.","answer":"has exceeded","explanation":"So far describes the count up to now in an ongoing campaign."},
+    {"id":"tense-rh4","prompt":"Complete with the present perfect of exceed: The current campaign ___ its target twice so far and continues this month.","cue":"exceed","answer":"has exceeded","explanation":"So far describes the count up to now in an ongoing campaign."},
     {"id":"tense-rh5","prompt":"Choose the sequence that introduces experience and then gives a dated example.","options":["I have worked abroad. I worked in Lisbon in 2021.","I have worked abroad in 2021. I have worked in Lisbon last year.","I have work abroad. I worked in Lisbon in 2021."],"answer":"I have worked abroad. I worked in Lisbon in 2021.","explanation":"The first sentence gives experience and the second specifies a finished year."},
-    {"id":"tense-rh6","prompt":"Complete with the past simple of lead: She ___ the research unit from 2014 until it closed in 2018.","answer":"led","explanation":"The role ended in 2018, and led is the past form of lead."}
+    {"id":"tense-rh6","prompt":"Complete with the past simple of lead: She ___ the research unit from 2014 until it closed in 2018.","cue":"lead","answer":"led","explanation":"The role ended in 2018, and led is the past form of lead."}
   ]
 }

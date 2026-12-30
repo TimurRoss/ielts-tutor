@@ -1,28 +1,79 @@
 # Conditionals
 
-## Match the condition to the meaning
+## Match the meaning
 
-Conditional sentences connect a condition with a result. Choose the form according to how the speaker views the situation.
+An *if* clause gives a condition. The other clause gives its result. Start by asking whether the situation is usual, possible or imagined.
 
-- **Zero conditional** expresses a general relationship. *If water freezes, it expands.* Both clauses commonly use the present simple.
-- **First conditional** expresses a realistic future possibility. *If the city adds a bus route, more residents will use public transport.* Use the present simple in the condition and often *will* + base verb in the result.
-- **Second conditional** imagines a less likely or hypothetical present or future situation. *If the city had more funding, it would build another station.* Use a past form and *would* + base verb.
-- **Third conditional** imagines a different past and its past result. *If the city had planned earlier, it would have saved money.* Use *had* + past participle and *would have* + past participle.
+| Meaning | Condition | Result |
+| --- | --- | --- |
+| General | if + present | present |
+| Possible future | if + present | will + verb |
+| Imagined now or later | if + past | would + verb |
 
-## Control the structure
+> **Example 1:** If buses arrive late, passengers complain.
 
-The condition can come first or second. Use a comma when it comes first: *If costs fall, demand may rise*. When the result comes first, a comma is usually unnecessary.
+This describes a usual result. Both verbs are in the present simple.
 
-In formal hypothetical statements, *were* can be used with any subject: *If I were responsible for the budget, I would review the figures*. Avoid putting *would* in the ordinary hypothetical condition clause.
+> **Example 2:** If the council adds a route, more people will take the bus.
 
-## Express degrees of certainty
+This predicts a result if a realistic plan goes ahead.
 
-The result can use *may* or *might* when it is uncertain. *Unless* often means *if ... not*: *The project will stop unless funding arrives*. Check the meaning before adding another negative.
+<!-- page -->
+
+## Imagine a different situation
+
+> **Example 1:** If the town had a larger budget, it would build a station.
+
+The speaker imagines a larger budget. The past form shows distance from reality and can refer to the present.
+
+> **Example 2:** If I were responsible for the budget, I would review the costs.
+
+*Were* is common in formal hypothetical statements with *I*, *he* and *she*.
+
+1. For a repeated result, use present forms in both clauses.
+2. For a realistic future possibility, use a present form after *if*. The result can use *will*, *may* or *might*.
+3. For an imagined situation, use a past form after *if* and *would* plus the base verb in the result.
+
+When the *if* clause comes first, put a comma after it. When it comes last, a comma is usually unnecessary.
+
+*Unless* often means *if ... not*. Check the meaning before adding a negative.
+
+> **Example:** The service will close unless funding arrives.
+
+The service will close if funding does not arrive.
+
+<!-- hard -->
+<!-- page -->
+
+## Imagine a different past
+
+Use *if + had + past participle* for an unreal past condition. Use *would have + past participle* for its imagined past result. *Could have* and *might have* express ability or possibility.
+
+> **Example:** If the council had repaired the bridge earlier, traffic would have moved faster last winter.
+
+The repair did not happen early enough. Both the condition and the result refer to the past.
+
+<!-- page -->
+
+## Connect two times
+
+Mixed conditionals connect a past condition to a present result, or a general present condition to a past result.
+
+> **Example 1:** If the town had funded the clinic, residents would have better access now.
+
+The condition is in the past. The result is about now, so use *would + base verb*.
+
+> **Example 2:** If I were more confident in public, I would have accepted the invitation last week.
+
+The imagined general characteristic connects to a missed past opportunity. Use *would have + past participle* for the past result.
+
+Check the time of each clause before choosing its form.
+<!-- /hard -->
 
 ## Apply it in IELTS
 
-In Writing Task 2, use the first conditional for plausible policy outcomes and the second for hypothetical proposals. Use the third when discussing how a past decision could have changed an outcome. Make the time and degree of certainty clear.
+In Writing Task 2, use a first conditional for a plausible policy outcome and a second conditional to explore a hypothetical proposal. In Speaking, a third conditional can explain how a past choice might have changed an experience.
 
-## Recap
+> **Example:** If the city improves its bus service, commuters may leave their cars at home.
 
-Identify whether the relationship is general, possible, hypothetical or contrary to the past. Match the verb forms to that meaning and check the clause order and punctuation.
+The modal *may* keeps the outcome appropriately uncertain.

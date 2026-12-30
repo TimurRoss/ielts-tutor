@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Keyboard, Linking, ScrollView, Switch, Text, TextInput, View } from 'react-native';
 import { useSQLiteContext } from 'expo-sqlite';
 import { getReminderSettings, parseReminderTime, saveReminderSettings } from '../src/reminders';
+import { GrammarPassMarkSettings } from '../src/grammar-pass-mark-settings';
 import { StreakTargetSettings } from '../src/streak-target-settings';
 import { Action, colors, styles } from '../src/ui';
 import { ReleaseUpdatePanel } from '../src/updates';
@@ -93,5 +94,6 @@ export default function Settings() {
     </View>
     <ReleaseUpdatePanel />
     <StreakTargetSettings />
+    <GrammarPassMarkSettings />
   </ScrollView>;
 }

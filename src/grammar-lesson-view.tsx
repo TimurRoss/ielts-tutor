@@ -166,6 +166,6 @@ const local = StyleSheet.create({
   table: { borderWidth: 1, borderColor: colors.border, borderRadius: 10, overflow: 'hidden' },
   tableRow: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
   tableHeader: { backgroundColor: colors.blueLight },
-  tableCell: { flex: 1, fontFamily: 'Inter', color: colors.text, fontSize: 14, lineHeight: 20, padding: 8 },
+  tableCell: { flex: 1, fontFamily: 'Inter', color: colors.text, fontSize: 13, lineHeight: 19, paddingHorizontal: 5, paddingVertical: 8 },
   caption: { color: colors.muted, fontSize: 13, lineHeight: 18, textAlign: 'center' },
 });
