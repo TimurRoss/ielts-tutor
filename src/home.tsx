@@ -88,7 +88,7 @@ export function BottomNavigation({ activeTab = 'Today', onToday, onReview, onLib
   </View>;
 }
 
-export default function Home({ dueCount, grammarTitle, study, onGrammar, onLibrary, onProfile, onReview, onStatistics }: {
+export default function Home({ dueCount, grammarTitle, study, onGrammar, onLibrary, onProfile, onReview, onStatistics, onCapture }: {
   dueCount?: number;
   grammarTitle: string;
   study: DailyStudyProgress;
@@ -97,6 +97,7 @@ export default function Home({ dueCount, grammarTitle, study, onGrammar, onLibra
   onProfile: () => void;
   onReview: () => void;
   onStatistics: () => void;
+  onCapture: () => void;
 }) {
   const insets = useSafeAreaInsets();
   return <View style={[styles.screen, { paddingTop: insets.top }]}>
@@ -181,13 +182,17 @@ export default function Home({ dueCount, grammarTitle, study, onGrammar, onLibra
       </View>
     </ScrollView>
     <BottomNavigation onReview={onReview} onLibrary={onLibrary} onProfile={onProfile} />
+    <Pressable accessibilityRole="button" accessibilityLabel="Add vocabulary cards" onPress={onCapture}
+      style={({ pressed }) => [styles.capture, { bottom: insets.bottom + 81 }, pressed && { opacity: 0.8 }]}>
+      <Text style={styles.plus}>+</Text>
+    </Pressable>
   </View>;
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: palette.background },
   scroll: { flex: 1 },
-  content: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24 },
+  content: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 88 },
   header: { height: 41, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
   greeting: { justifyContent: 'center', gap: 2 },
   greetingLabel: { ...font, color: palette.muted, fontSize: 12, lineHeight: 15, includeFontPadding: false },
@@ -232,6 +237,9 @@ const styles = StyleSheet.create({
   reviewNote: { ...font, color: palette.muted, marginTop: 12, fontSize: 12, lineHeight: 16 },
   reviewButton: { marginTop: 12, minHeight: 46, borderRadius: 14, borderWidth: 1, borderColor: '#B9D2FB', backgroundColor: palette.softBlue, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   reviewButtonLabel: { ...font, color: palette.blueText, fontSize: 15, lineHeight: 18, includeFontPadding: false },
+  capture: { position: 'absolute', right: 20, width: 56, height: 56, borderRadius: 28,
+    alignItems: 'center', justifyContent: 'center', backgroundColor: palette.blue, elevation: 4 },
+  plus: { color: palette.white, fontSize: 34, lineHeight: 38, includeFontPadding: false },
   navigation: { backgroundColor: palette.white, borderTopWidth: 1, borderColor: palette.border },
   navigationItems: { height: 65, paddingHorizontal: 36, flexDirection: 'row', justifyContent: 'space-between' },
   navigationItem: { width: 56, paddingTop: 9, alignItems: 'center', gap: 3 },

@@ -5,6 +5,8 @@ import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } fr
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { gradeGrammarAnswer, splitGrammarLesson, summarizeGrammarTest, type Difficulty, type GrammarAnswer, type GrammarQuestion, type SessionKind } from '../../src/grammar';
 import { loadGrammarSession, saveGrammarSession } from '../../src/grammar-db';
+import { GrammarAIExplanation } from '../../src/grammar-ai-explanation';
+import { getGrammarLesson } from '../../src/grammar-content';
 import { GrammarLessonView } from '../../src/grammar-lesson-view';
 import { Action, colors, Loading, Message, styles } from '../../src/ui';
 
@@ -112,6 +114,10 @@ function GrammarSession({ topicId, difficulty, kind }: { topicId: string; diffic
     moveTo(session?.recap.length ? 'recap' : 'practice');
   }
 
+  function openTranslationPractice() {
+    router.push({ pathname: '/grammar-translation/[topicId]', params: { topicId, difficulty } });
+  }
+
   function checkAnswer() {
     if (!question || !answer.trim() || grade !== null) return;
     Keyboard.dismiss();
@@ -201,6 +207,8 @@ function GrammarSession({ topicId, difficulty, kind }: { topicId: string; diffic
             <Text style={local.eyebrow}>EXAMPLES</Text>
             <GrammarLessonView markdown={lessonParts?.examples ?? ''} images={session.lesson.images} />
           </View>
+          {!!session.lesson.translations?.[difficulty].length &&
+            <Action label="Practice English translation" secondary onPress={openTranslationPractice} />}
         </> : phase === 'results' ? <>
           <Text accessibilityRole="header" style={local.pageTitle}>{testResult ? (testResult.passed ? 'Test passed' : 'Test not passed') : 'Session complete'}</Text>
           <View style={styles.panel}>
@@ -215,6 +223,9 @@ function GrammarSession({ topicId, difficulty, kind }: { topicId: string; diffic
             {testResult && <Text style={styles.body}>Pass mark: {session.passMark}% · {testResult.minimumCorrect} of {topicAnswers.length} correct needed</Text>}
             {!testResult && <Text style={styles.body}>Follow-up practice completed.</Text>}
           </View>
+          {kind === 'lesson' && !!session.lesson.translations?.[difficulty].length &&
+            <Action label="Practice English translation" secondary
+              onPress={openTranslationPractice} />}
         </> : question ? <>
           {phase === 'recap' && <Text style={styles.body}>Refresh a point from a completed lesson.</Text>}
           <View style={styles.panel}>
@@ -240,6 +251,9 @@ function GrammarSession({ topicId, difficulty, kind }: { topicId: string; diffic
             {!grade && <Text style={styles.label}>Answer: {question.answer}</Text>}
             <Text style={styles.body}>{question.explanation}</Text>
           </View>}
+          {grade !== null && <GrammarAIExplanation key={`${phase}-${index}-${question.id}`}
+            topic={getGrammarLesson(question.topicId)?.title ?? session.lesson.title}
+            difficulty={question.difficulty} question={question} answer={answer} correct={grade} />}
           {saveError && <Message error>Could not save this session. Try again to finish.</Message>}
         </> : null}
       </ScrollView>

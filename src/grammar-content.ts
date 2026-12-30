@@ -1,3 +1,4 @@
+import type { TranslationExercise } from './arena';
 import type { ImageSourcePropType } from 'react-native';
 import type { Difficulty, GrammarExercise } from './grammar';
 
@@ -9,6 +10,7 @@ export type GrammarLesson = {
   images: Record<string, ImageSourcePropType>;
   exercises: Record<Difficulty, GrammarExercise[]>;
   reviewExercises: Record<Difficulty, GrammarExercise[]>;
+  translations?: Record<Difficulty, TranslationExercise[]>;
 };
 
 export const grammarLessons: GrammarLesson[] = [
@@ -20,6 +22,7 @@ export const grammarLessons: GrammarLesson[] = [
     images: { 'assets/tense-timeline.png': require('../lessons/present-perfect-vs-past-simple/assets/tense-timeline.png') },
     exercises: require('../lessons/present-perfect-vs-past-simple/exercises.json'),
     reviewExercises: require('../lessons/present-perfect-vs-past-simple/review-exercises.json'),
+    translations: require('../lessons/present-perfect-vs-past-simple/translation-exercises.json'),
   },
   {
     id: 'conditionals',

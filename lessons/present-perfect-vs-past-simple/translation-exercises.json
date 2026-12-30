@@ -1,0 +1,42 @@
+{
+  "medium": [
+    {
+      "id": "tense-tm1",
+      "source": "Я посетил этот музей в прошлом году.",
+      "targetGrammar": "Past simple with a finished time",
+      "references": ["I visited this museum last year.", "I went to this museum last year."]
+    },
+    {
+      "id": "tense-tm2",
+      "source": "Мы живём здесь с 2021 года.",
+      "targetGrammar": "Present perfect for a continuing situation",
+      "references": ["We have lived here since 2021.", "We've lived here since 2021.", "We have been living here since 2021."]
+    },
+    {
+      "id": "tense-tm3",
+      "source": "Я потерял свои записи и сейчас не могу их найти.",
+      "targetGrammar": "Present perfect for a present result",
+      "references": ["I have lost my notes and I can't find them now.", "I've lost my notes and I can't find them now."]
+    }
+  ],
+  "hard": [
+    {
+      "id": "tense-th1",
+      "source": "Я выступал на нескольких конференциях. На одной из них я представил свой проект в 2022 году.",
+      "targetGrammar": "Present perfect for experience followed by past simple for a dated event",
+      "references": ["I have spoken at several conferences. At one of them, I presented my project in 2022.", "I've spoken at several conferences. I presented my project at one of them in 2022."]
+    },
+    {
+      "id": "tense-th2",
+      "source": "Мы управляли кафе десять лет, прежде чем продали его в 2020 году.",
+      "targetGrammar": "Past simple for a finished state and dated event",
+      "references": ["We ran the café for ten years before we sold it in 2020.", "We managed the café for ten years before selling it in 2020."]
+    },
+    {
+      "id": "tense-th3",
+      "source": "Сегодня ещё только среда, а наша группа уже завершила три этапа проекта на этой неделе.",
+      "targetGrammar": "Present perfect for an unfinished time period",
+      "references": ["It is only Wednesday, and our group has already completed three stages of the project this week.", "It is still Wednesday, and our group has already finished three stages of the project this week."]
+    }
+  ]
+}

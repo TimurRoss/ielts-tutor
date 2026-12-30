@@ -30,6 +30,7 @@ export default function Today() {
     dueCount={due && 'data' in due ? due.data : undefined}
     onReview={() => router.navigate('/review')}
     onStatistics={() => router.push('/statistics')}
+    onCapture={() => router.push('/quick-capture')}
     onLibrary={() => router.navigate('/library')}
     onProfile={() => router.navigate('/profile')}
   />;

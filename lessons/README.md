@@ -6,7 +6,8 @@ Each topic uses an English, kebab-case folder name as its stable ID. Register th
 - `assets/` holds local diagrams or images. Place a Markdown image on its own line, using its relative path and meaningful alt text. Static PNG diagrams work offline.
 - `exercises.json` contains the main practice. `review-exercises.json` contains later practice and recap questions. Both use `medium` and `hard` arrays. Supply six follow-up questions per level, in pairs for the three later practice sessions.
 - Each exercise needs a stable `id`, a `prompt`, an `answer`, and an `explanation`. A multiple-choice exercise includes an `options` array containing its answer. A short gap exercise can include `alternatives` for valid equivalent answers.
-- Keep authored content in English. Use original examples and exercises.
+- Use original examples and exercises. Keep authored content in English, except for Russian source sentences in translation practice.
+- Optional `translation-exercises.json` contains unscored translation practice with `medium` and `hard` arrays. Give each entry a stable `id`, a Russian `source` sentence, an English `targetGrammar` label, and a nonempty English `references` array. Include equivalent translations where useful. Register this file as `translations` in `src/grammar-content.ts`.
 
 ## Mobile lesson blocks
 

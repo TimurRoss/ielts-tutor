@@ -45,6 +45,10 @@ export default function Layout() {
           <Stack.Screen name="review" options={{ headerShown: false }} />
           <Stack.Screen name="suggested-words/[topicId]" options={{ headerShown: false }} />
           <Stack.Screen name="grammar-session/[topicId]" options={{ headerShown: false }} />
+          <Stack.Screen name="grammar-translation/[topicId]" options={{ title: 'Translation practice' }} />
+          <Stack.Screen name="quick-capture" options={{ title: 'Add vocabulary cards' }} />
+          <Stack.Screen name="new-words" options={{ title: 'New Words' }} />
+          <Stack.Screen name="move-new-word/[id]" options={{ title: 'Move to a topic' }} />
           <Stack.Screen name="library" options={{ headerShown: false }} />
           <Stack.Screen name="profile" options={{ title: 'Profile' }} />
           <Stack.Screen name="settings" options={{ title: 'Settings' }} />

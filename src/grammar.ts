@@ -11,7 +11,7 @@ export type GrammarExercise = {
   alternatives?: string[];
 };
 
-export type GrammarQuestion = GrammarExercise & { topicId: string };
+export type GrammarQuestion = GrammarExercise & { topicId: string; difficulty: Difficulty };
 export type GrammarAnswer = { topicId: string; exerciseId: string; correct: boolean };
 
 export const grammarDifficulties: Difficulty[] = ['medium', 'hard'];

@@ -2,7 +2,7 @@
   "expo": {
     "name": "IELTS Tutor",
     "slug": "ielts-tutor",
-    "version": "0.8.0",
+    "version": "0.9.0",
     "scheme": "ieltstutor",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
@@ -11,7 +11,7 @@
     ],
     "android": {
       "package": "com.ieltstutor.app",
-      "versionCode": 9
+      "versionCode": 10
     },
     "extra": {
       "githubRepository": "TimurRoss/ielts-tutor"
@@ -19,7 +19,8 @@
     "plugins": [
       "expo-router",
       "expo-notifications",
-      "expo-sqlite"
+      "expo-sqlite",
+      "expo-secure-store"
     ]
   }
 }

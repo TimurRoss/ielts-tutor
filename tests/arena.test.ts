@@ -1,0 +1,46 @@
+import { askArenaExplanation, assessTranslation, defaultArenaModel, parseTranslationResult } from '../src/arena';
+
+const assessment = {
+  meaning: 'met', grammar: 'met', english: 'minor issues',
+  feedback: 'The tense is correct. Add a period.', correction: 'We have lived here since 2021.',
+};
+const settings = { key: 'test-key', model: defaultArenaModel };
+
+afterEach(() => jest.restoreAllMocks());
+
+test('accepts separate criterion results and preserves credit for the target grammar', () => {
+  expect(parseTranslationResult(`\`\`\`json\n${JSON.stringify(assessment)}\n\`\`\``)).toEqual(assessment);
+});
+
+test.each(['not JSON', '{}', JSON.stringify({ ...assessment, grammar: 'close' }),
+  JSON.stringify({ ...assessment, correction: '' })])('rejects an invalid assessment', text => {
+  expect(() => parseTranslationResult(text)).toThrow('invalid assessment');
+});
+
+test('passes the configured model and learner translation to Arena and returns validated feedback', async () => {
+  const fetcher = jest.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({
+    choices: [{ message: { content: JSON.stringify(assessment) } }],
+  })));
+  const data = { learnerTranslation: 'We have lived here since 2021', referenceTranslations: ['We have been living here since 2021.'] };
+  const selected = { ...settings, model: 'other/model' };
+  await expect(assessTranslation(selected, data, new AbortController().signal)).resolves.toEqual(assessment);
+  expect(fetcher).toHaveBeenCalledTimes(1);
+  const [url, options] = fetcher.mock.calls[0];
+  expect(url).toBe('https://api.arena.ai/v1/chat/completions');
+  expect(JSON.parse(String(options?.body))).toMatchObject({
+    model: selected.model, messages: [expect.any(Object), { role: 'user', content: JSON.stringify(data) }],
+  });
+});
+
+test('surfaces an API rejection and an incomplete model result without producing a grade', async () => {
+  jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response('', { status: 429 }))
+    .mockResolvedValueOnce(new Response(JSON.stringify({ choices: [{ finish_reason: 'length', message: { content: '{}' } }] })));
+  await expect(assessTranslation(settings, {}, new AbortController().signal)).rejects.toThrow('limiting requests');
+  await expect(assessTranslation(settings, {}, new AbortController().signal)).rejects.toThrow('incomplete answer');
+});
+
+test('an explanation without a configured key does not make a request', async () => {
+  const fetcher = jest.spyOn(globalThis, 'fetch');
+  await expect(askArenaExplanation({ ...settings, key: '' }, {}, new AbortController().signal)).rejects.toThrow('Settings');
+  expect(fetcher).not.toHaveBeenCalled();
+});

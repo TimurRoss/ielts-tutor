@@ -7,6 +7,8 @@ import { topics } from './topics';
 export type VocabularyTopic = { id: string; name: string };
 export type VocabularyCard = SavedCard & { topicId: string; dueOn: string; reviewLevel: number };
 
+export const newWordsTopicId = 'new-words-inbox';
+
 const featuredTopicIds = ['environment', 'education', 'technology', 'health', 'work', 'society'];
 const initialTopics = [
   ...featuredTopicIds.flatMap(id => topics.filter(topic => topic.id === id)),
@@ -106,25 +108,51 @@ export function getVocabularyTopic(db: SQLiteDatabase, id: string) {
   return db.getFirstAsync<VocabularyTopic>('SELECT id, name FROM vocabulary_topics WHERE id = ?', id);
 }
 
-export async function createVocabularyTopic(db: SQLiteDatabase, name: string): Promise<VocabularyTopic> {
+async function insertVocabularyTopic(db: SQLiteDatabase, name: string): Promise<VocabularyTopic> {
   const trimmed = name.trim().replace(/\s+/gu, ' ');
   if (!trimmed) throw new Error('Enter a topic name.');
   if (trimmed.length > 80) throw new Error('Use 80 characters or fewer for the topic name.');
-  let id = '';
-  await db.withExclusiveTransactionAsync(async (transaction) => {
-    const existing = await transaction.getFirstAsync<{ id: string }>(
-      'SELECT id FROM vocabulary_topics WHERE name = ?', trimmed,
-    );
-    if (existing) throw new Error('A topic with this name already exists.');
-    const random = await transaction.getFirstAsync<{ id: string }>("SELECT 'custom-' || lower(hex(randomblob(16))) AS id");
-    if (!random) throw new Error('Could not create this topic.');
-    id = random.id;
-    await transaction.runAsync(`
-      INSERT INTO vocabulary_topics (id, name, position)
-      VALUES (?, ?, (SELECT COALESCE(MAX(position), -1) + 1 FROM vocabulary_topics))
-    `, id, trimmed);
+  const existing = await db.getFirstAsync('SELECT 1 FROM vocabulary_topics WHERE name = ?', trimmed);
+  if (existing) throw new Error('A topic with this name already exists.');
+  const random = await db.getFirstAsync<{ id: string }>("SELECT 'custom-' || lower(hex(randomblob(16))) AS id");
+  if (!random) throw new Error('Could not create this topic.');
+  await db.runAsync(`
+    INSERT INTO vocabulary_topics (id, name, position)
+    VALUES (?, ?, (SELECT COALESCE(MAX(position), -1) + 1 FROM vocabulary_topics))
+  `, random.id, trimmed);
+  return { id: random.id, name: trimmed };
+}
+
+export async function createVocabularyTopic(db: SQLiteDatabase, name: string): Promise<VocabularyTopic> {
+  let topic!: VocabularyTopic;
+  await db.withExclusiveTransactionAsync(async transaction => {
+    topic = await insertVocabularyTopic(transaction, name);
   });
-  return { id, name: trimmed };
+  return topic;
+}
+
+export async function captureVocabularyCards(db: SQLiteDatabase, cards: CardText[]) {
+  if (!cards.length || cards.some(({ term, definition }) => !term.trim() || !definition.trim())) {
+    throw new Error('Enter a term and a definition for each card.');
+  }
+  await db.withExclusiveTransactionAsync(async transaction => {
+    await insertVocabularyCards(transaction, newWordsTopicId, cards);
+  });
+}
+
+export async function sortNewVocabularyCard(
+  db: SQLiteDatabase, cardId: number, destination: { topicId: string } | { newTopicName: string },
+) {
+  await db.withExclusiveTransactionAsync(async transaction => {
+    const topic = 'topicId' in destination
+      ? await getVocabularyTopic(transaction, destination.topicId)
+      : await insertVocabularyTopic(transaction, destination.newTopicName);
+    if (!topic) throw new Error('This topic is no longer available.');
+    const result = await transaction.runAsync(
+      'UPDATE cards SET topic_id = ? WHERE id = ? AND topic_id = ?', topic.id, cardId, newWordsTopicId,
+    );
+    if (result.changes !== 1) throw new Error('This card is no longer in New Words.');
+  });
 }
 
 export async function moveVocabularyTopic(db: SQLiteDatabase, id: string, direction: 'up' | 'down') {
@@ -254,6 +282,15 @@ export function getCard(db: SQLiteDatabase, id: number) {
   );
 }
 
+async function insertVocabularyCards(db: SQLiteDatabase, topicId: string, cards: CardText[]) {
+  const insert = await db.prepareAsync('INSERT INTO cards (topic_id, term, definition) VALUES (?, ?, ?)');
+  try {
+    for (const { term, definition } of cards) await insert.executeAsync(topicId, term, definition);
+  } finally {
+    await insert.finalizeAsync();
+  }
+}
+
 export async function saveImport(
   db: SQLiteDatabase,
   topicId: string,
@@ -278,13 +315,6 @@ export async function saveImport(
       }
     }
 
-    if (cards.length > 0) {
-      const insert = await transaction.prepareAsync('INSERT INTO cards (topic_id, term, definition) VALUES (?, ?, ?)');
-      try {
-        for (const { term, definition } of cards) await insert.executeAsync(topicId, term, definition);
-      } finally {
-        await insert.finalizeAsync();
-      }
-    }
+    if (cards.length > 0) await insertVocabularyCards(transaction, topicId, cards);
   });
 }

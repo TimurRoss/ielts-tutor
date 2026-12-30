@@ -1,3 +1,4 @@
+import { ArenaSettingsPanel } from '../src/arena-settings';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Keyboard, Linking, ScrollView, Switch, Text, TextInput, View } from 'react-native';
 import { useSQLiteContext } from 'expo-sqlite';
@@ -95,5 +96,6 @@ export default function Settings() {
     <ReleaseUpdatePanel />
     <StreakTargetSettings />
     <GrammarPassMarkSettings />
+    <ArenaSettingsPanel />
   </ScrollView>;
 }

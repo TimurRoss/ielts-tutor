@@ -8,7 +8,7 @@ import { BottomNavigation } from '../src/home';
 import { customTopicIcon, topicIcons } from '../src/topic-icons';
 import { Action, Loading, Message } from '../src/ui';
 import { useVocabularyQuery } from '../src/use-vocabulary-query';
-import { createVocabularyTopic, getVocabularyTopics, listTopicCounts, moveVocabularyTopic } from '../src/vocabulary-db';
+import { createVocabularyTopic, getVocabularyTopics, listTopicCounts, moveVocabularyTopic, newWordsTopicId } from '../src/vocabulary-db';
 
 function Icon({ source, width, height, tintColor }: {
   source: ImageSourcePropType;
@@ -130,8 +130,21 @@ export default function Vocabulary() {
         {error && <Message error>{error}</Message>}
         {!result && <Loading />}
         {result && 'error' in result && <Message error>Could not load vocabulary topics.</Message>}
-        {result && 'data' in result && filteredTopics.length === 0 && <Message>No topics found.</Message>}
+        {result && 'data' in result && filteredTopics.length === 0 && (managing || !'new words'.includes(query.trim().toLowerCase())) && <Message>No topics found.</Message>}
         <View style={styles.list}>
+          {!managing && 'new words'.includes(query.trim().toLowerCase()) && <Pressable accessibilityRole="button"
+            onPress={() => router.push('/new-words')} style={({ pressed }) => [styles.category, pressed && styles.pressed]}>
+            <View style={[styles.iconTile, { backgroundColor: customTopicIcon.background }]}>
+              <Icon source={customTopicIcon.source} width={customTopicIcon.width} height={customTopicIcon.height} />
+            </View>
+            <View style={styles.categoryText}>
+              <Text style={styles.categoryName}>New Words</Text>
+              <Text style={styles.wordCount}>{counts.get(newWordsTopicId) ?? 0} to sort</Text>
+            </View>
+            <View style={styles.caret}>
+              <Icon source={require('../assets/library/caret.png')} width={6.75} height={12.37} />
+            </View>
+          </Pressable>}
           {filteredTopics.map((topic, index) => {
             const icon = topicIcons[topic.id] ?? customTopicIcon;
             const count = counts.get(topic.id) ?? 0;

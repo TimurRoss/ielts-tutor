@@ -160,7 +160,7 @@ function followUpSet(exercises: GrammarExercise[], step: number) {
   return exercises.slice(start, start + followUpQuestionCount);
 }
 
-function makeQuestion(exercise: GrammarExercise, topicId: string): GrammarQuestion {
+function makeQuestion(exercise: GrammarExercise, topicId: string, difficulty: Difficulty): GrammarQuestion {
   const options = exercise.options?.slice();
   if (options) {
     for (let index = options.length - 1; index > 0; index -= 1) {
@@ -168,7 +168,7 @@ function makeQuestion(exercise: GrammarExercise, topicId: string): GrammarQuesti
       [options[index], options[target]] = [options[target], options[index]];
     }
   }
-  return { ...exercise, options, topicId };
+  return { ...exercise, options, topicId, difficulty };
 }
 
 export async function loadGrammarSession(db: SQLiteDatabase, topicId: string, difficulty: Difficulty, kind: SessionKind, now = new Date()) {
@@ -179,7 +179,7 @@ export async function loadGrammarSession(db: SQLiteDatabase, topicId: string, di
       SELECT step FROM grammar_follow_ups WHERE topic_id = ? AND difficulty = ? AND due_on <= ?
     `, topicId, difficulty, localReviewDay(now));
     if (!due) return null;
-    const questions = followUpSet(lesson.reviewExercises[difficulty], due.step).map(exercise => makeQuestion(exercise, topicId));
+    const questions = followUpSet(lesson.reviewExercises[difficulty], due.step).map(exercise => makeQuestion(exercise, topicId, difficulty));
     return { lesson, recap: [], questions, passMark: null };
   }
   if (!(await listGrammarSyllabus(db)).some(topic => topic.id === topicId && topic.available)) return null;
@@ -198,11 +198,12 @@ export async function loadGrammarSession(db: SQLiteDatabase, topicId: string, di
   const recap: GrammarQuestion[] = completedTopics.flatMap(item => {
     const other = getGrammarLesson(item.id);
     if (!other) return [];
-    const pool = other.reviewExercises[difficulty === 'hard' && item.hardDone ? 'hard' : 'medium'];
+    const recapDifficulty = difficulty === 'hard' && item.hardDone ? 'hard' : 'medium';
+    const pool = other.reviewExercises[recapDifficulty];
     const question = pool.length ? pool[item.attempts % pool.length] : undefined;
-    return question ? [makeQuestion(question, other.id)] : [];
+    return question ? [makeQuestion(question, other.id, recapDifficulty)] : [];
   });
-  return { lesson, recap, passMark, questions: lesson.exercises[difficulty].map(exercise => makeQuestion(exercise, topicId)) };
+  return { lesson, recap, passMark, questions: lesson.exercises[difficulty].map(exercise => makeQuestion(exercise, topicId, difficulty)) };
 }
 
 export async function saveGrammarSession(db: SQLiteDatabase, result: GrammarResult, now = new Date()) {

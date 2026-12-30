@@ -4,7 +4,7 @@ import { useCallback, useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { Action, colors, Loading, Message, styles } from '../../src/ui';
 import { useVocabularyQuery } from '../../src/use-vocabulary-query';
-import { deleteVocabularyCard, getCard, markVocabularyCardLearned, updateVocabularyCard } from '../../src/vocabulary-db';
+import { deleteVocabularyCard, getCard, markVocabularyCardLearned, newWordsTopicId, updateVocabularyCard } from '../../src/vocabulary-db';
 
 export default function Flashcard() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -67,7 +67,8 @@ export default function Flashcard() {
         await deleteVocabularyCard(db, target.id);
         setDeletedId(target.id);
         if (focused.current && currentId.current === targetId) {
-          router.dismissTo({ pathname: '/topic/[topicId]', params: { topicId: target.topicId } });
+          if (target.topicId === newWordsTopicId) router.dismissTo('/new-words');
+          else router.dismissTo({ pathname: '/topic/[topicId]', params: { topicId: target.topicId } });
         }
       } catch {
         if (focused.current && currentId.current === targetId) setError('Could not delete this card. Try again.');
@@ -84,7 +85,7 @@ export default function Flashcard() {
   }
 
   return <ScrollView keyboardShouldPersistTaps="handled" style={styles.screen} contentContainerStyle={styles.content}>
-    <Stack.Screen options={{ title: card?.topicName ?? 'Flashcard' }} />
+    <Stack.Screen options={{ title: card?.topicId === newWordsTopicId ? 'New Words' : card?.topicName ?? 'Flashcard' }} />
     {!result && <Loading />}
     {result && !card && <Message error>{'error' in result ? 'Could not load this card.' : 'Card not found.'}</Message>}
     {error ? <Message error>{error}</Message> : null}
