@@ -1,14 +1,18 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { gradeGrammarAnswer, splitGrammarLesson, summarizeGrammarTest, type Difficulty, type GrammarAnswer, type GrammarQuestion, type SessionKind } from '../../src/grammar';
 import { loadGrammarSession, saveGrammarSession } from '../../src/grammar-db';
+import { loadArenaSettings } from '../../src/arena-settings-store';
 import { GrammarAIExplanation } from '../../src/grammar-ai-explanation';
+import { GrammarTranslationQuestion } from '../../src/grammar-translation-question';
+import { earnsTranslationPoint } from '../../src/grammar-test-translation';
 import { getGrammarLesson } from '../../src/grammar-content';
 import { GrammarLessonView } from '../../src/grammar-lesson-view';
 import { Action, colors, Loading, Message, styles } from '../../src/ui';
+import { useVocabularyQuery } from '../../src/use-vocabulary-query';
 
 type Session = NonNullable<Awaited<ReturnType<typeof loadGrammarSession>>>;
 type Phase = 'lesson' | 'examples' | 'recap' | 'practice' | 'results';
@@ -48,6 +52,7 @@ function GrammarSession({ topicId, difficulty, kind }: { topicId: string; diffic
   const [attempt, setAttempt] = useState(0);
   const [phase, setPhase] = useState<Phase>(kind === 'lesson' ? 'lesson' : 'practice');
   const [theoryPage, setTheoryPage] = useState(0);
+  const [includeTranslation, setIncludeTranslation] = useState(false);
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState('');
   const [grade, setGrade] = useState<boolean | null>(null);
@@ -87,6 +92,9 @@ function GrammarSession({ topicId, difficulty, kind }: { topicId: string; diffic
 
   const questions = phase === 'recap' ? session?.recap ?? [] : session?.questions ?? [];
   const question: GrammarQuestion | undefined = questions[index];
+  const slot = session?.testTranslation;
+  const arenaReady = useVocabularyQuery(useCallback(async () => !!slot && !!(await loadArenaSettings()).key, [slot]));
+  const translation = phase === 'practice' && includeTranslation && slot?.offlineId === question?.id ? slot?.exercise : undefined;
 
   function moveTo(nextPhase: Phase, nextIndex = 0) {
     setPhase(nextPhase);
@@ -110,7 +118,8 @@ function GrammarSession({ topicId, difficulty, kind }: { topicId: string; diffic
     setAttempt(value => value + 1);
   }
 
-  function startPractice() {
+  function startPractice(withTranslation = false) {
+    setIncludeTranslation(withTranslation);
     moveTo(session?.recap.length ? 'recap' : 'practice');
   }
 
@@ -124,10 +133,10 @@ function GrammarSession({ topicId, difficulty, kind }: { topicId: string; diffic
     setGrade(gradeGrammarAnswer(question, answer));
   }
 
-  async function continueQuestion() {
-    if (!question || grade === null || savingRef.current || advancingRef.current) return;
+  async function continueQuestion(correct = grade, exerciseId = question?.id) {
+    if (!question || !exerciseId || correct === null || savingRef.current || advancingRef.current) return;
     advancingRef.current = true;
-    const updated = [...answers, { topicId: question.topicId, exerciseId: question.id, correct: grade }];
+    const updated = [...answers, { topicId: question.topicId, exerciseId, correct }];
     if (phase === 'recap') {
       setAnswers(updated);
       if (index + 1 < questions.length) moveTo('recap', index + 1);
@@ -173,6 +182,10 @@ function GrammarSession({ topicId, difficulty, kind }: { topicId: string; diffic
     : phase === 'lesson' ? 1 : phase === 'examples' ? 2 : phase === 'results' ? 4 : 3;
   const stepLabel = phase === 'lesson' ? 'Theory' : phase === 'examples' ? 'Examples'
     : phase === 'results' ? 'Complete' : phase === 'recap' ? 'Quick recap' : 'Practice';
+  const translationStart = slot && arenaReady && ('data' in arenaReady && arenaReady.data
+    ? <Action label="Start test with AI translation" secondary onPress={() => startPractice(true)} />
+    : <Action label="Set up Arena for AI translation" secondary onPress={() => router.push('/settings')} />);
+
   return <View style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
     <View style={local.header}>
       <Pressable accessibilityRole="button" accessibilityLabel="Close grammar session" disabled={saving}
@@ -226,7 +239,10 @@ function GrammarSession({ topicId, difficulty, kind }: { topicId: string; diffic
           {kind === 'lesson' && !!session.lesson.translations?.[difficulty].length &&
             <Action label="Practice English translation" secondary
               onPress={openTranslationPractice} />}
-        </> : question ? <>
+        </> : translation ? <GrammarTranslationQuestion key={translation.id} topic={session.lesson.title}
+          level={difficulty} question={translation} index={index} total={questions.length}
+          scored={{ saving, saveError }} onContinue={assessment => void continueQuestion(earnsTranslationPoint(assessment), translation.id)} />
+          : question ? <>
           {phase === 'recap' && <Text style={styles.body}>Refresh a point from a completed lesson.</Text>}
           <View style={styles.panel}>
             <Text style={local.eyebrow}>QUESTION {index + 1} OF {questions.length}</Text>
@@ -257,9 +273,10 @@ function GrammarSession({ topicId, difficulty, kind }: { topicId: string; diffic
           {saveError && <Message error>Could not save this session. Try again to finish.</Message>}
         </> : null}
       </ScrollView>
-      <View style={local.footer}>
+      {!translation && <View style={local.footer}>
         {phase === 'lesson' ? <>
           {theoryPage > 0 && <Action label="Previous theory page" secondary onPress={() => openTheory(theoryPage - 1)} />}
+          {lastTheoryPage && !lessonParts?.examples && translationStart}
           <Action label={!lastTheoryPage ? 'Next theory page' : lessonParts?.examples ? 'Continue to examples' : 'Start practice'}
             onPress={() => {
               if (!lastTheoryPage) openTheory(theoryPage + 1);
@@ -269,7 +286,8 @@ function GrammarSession({ topicId, difficulty, kind }: { topicId: string; diffic
         </>
           : phase === 'examples' ? <>
             <Action label="Back to theory" secondary onPress={() => openTheory(theoryPageCount - 1)} />
-            <Action label="Start practice" onPress={startPractice} />
+            {translationStart}
+            <Action label="Start practice" onPress={() => startPractice()} />
           </>
           : phase === 'results' ? <>
             {testResult && !testResult.passed && <Action label="Try again" onPress={retryTest} />}
@@ -278,7 +296,7 @@ function GrammarSession({ topicId, difficulty, kind }: { topicId: string; diffic
             : grade === null ? <Action label="Check answer" disabled={!answer.trim()} onPress={checkAnswer} />
               : <Action label={saving ? 'Saving…' : phase === 'practice' && index + 1 === questions.length ? 'Finish session' : 'Continue'}
                 disabled={saving} onPress={() => void continueQuestion()} />}
-      </View>
+      </View>}
     </>}
   </View>;
 }

@@ -40,7 +40,8 @@
 - On submission, use the Arena text model selected in Settings, with GPT-6 Luna as the default. Send the topic, difficulty, target construction, source sentence, learner translation, author-provided reference translations, and grading rubric.
 - Grade three criteria separately: preservation of meaning, correct use of the target grammar, and overall grammatical correctness and natural wording. Accept equivalent wording and regional variants. Treat a minor mistake outside the target construction as feedback when meaning and grammar remain clear.
 - Validate the structured result before displaying or saving it. Give a short explanation, identify any significant error, and show one possible corrected translation. If a response cannot be graded because the request fails or the output is invalid, keep the learner's text and allow retry without recording a grade.
-- Before including this type in a scored topic test, verify that equivalent answers, common mistakes, and technical failures are handled consistently. A technical failure must not count against the learner or change topic access.
+- Offer an AI-graded version of the topic test for the three verified exercise and difficulty pairs. Replace one ordinary question with one translation, keeping the same total and pass mark. Award one point if meaning and target grammar both meet the task and the English has at most minor issues. See the [Arena translation check](../research/arena-translation-check.md).
+- If Arena fails during the AI-graded test, keep the current question and retain the typed translation. Retry grading from that question. Record no score and make no change to topic access while grading is unresolved.
 
 ## Vocabulary quick capture
 

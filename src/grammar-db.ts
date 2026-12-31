@@ -1,6 +1,7 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { getGrammarLesson, grammarLessons } from './grammar-content';
 import { defaultGrammarPassMarks, followUpIntervals, summarizeGrammarTest, repeatMistakeCount, repeatSessionCount, type Difficulty, type GrammarAnswer, type GrammarExercise, type GrammarQuestion, type SessionKind } from './grammar';
+import { grammarTestTranslationSlot, hasAllGrammarTestAnswers } from './grammar-test-translation';
 import { localReviewDay } from './review';
 
 export type GrammarTopicStatus = {
@@ -203,7 +204,11 @@ export async function loadGrammarSession(db: SQLiteDatabase, topicId: string, di
     const question = pool.length ? pool[item.attempts % pool.length] : undefined;
     return question ? [makeQuestion(question, other.id, recapDifficulty)] : [];
   });
-  return { lesson, recap, passMark, questions: lesson.exercises[difficulty].map(exercise => makeQuestion(exercise, topicId, difficulty)) };
+  const slot = grammarTestTranslationSlot(topicId, difficulty);
+  const translation = slot && lesson.translations?.[difficulty].find(exercise => exercise.id === slot.translationId);
+  const testTranslation = slot && translation && lesson.exercises[difficulty].some(exercise => exercise.id === slot.offlineId)
+    ? { ...slot, exercise: translation } : undefined;
+  return { lesson, recap, passMark, testTranslation, questions: lesson.exercises[difficulty].map(exercise => makeQuestion(exercise, topicId, difficulty)) };
 }
 
 export async function saveGrammarSession(db: SQLiteDatabase, result: GrammarResult, now = new Date()) {
@@ -233,8 +238,10 @@ export async function saveGrammarSession(db: SQLiteDatabase, result: GrammarResu
     }
     const exercises = kind === 'follow-up' && followUp
       ? followUpSet(lesson.reviewExercises[difficulty], followUp.step) : lesson.exercises[difficulty];
-    if (!exercises.length || topicAnswers.length !== exercises.length ||
-      !exercises.every(exercise => topicAnswers.some(answer => answer.exerciseId === exercise.id))) {
+    const slot = kind === 'lesson' ? grammarTestTranslationSlot(topicId, difficulty) : undefined;
+    const alternative = slot && lesson.translations?.[difficulty].some(exercise => exercise.id === slot.translationId)
+      ? slot : undefined;
+    if (!hasAllGrammarTestAnswers(exercises.map(exercise => exercise.id), topicAnswers.map(answer => answer.exerciseId), alternative)) {
       throw new Error('Complete every exercise before saving.');
     }
 

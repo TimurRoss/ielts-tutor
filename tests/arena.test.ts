@@ -39,6 +39,22 @@ test('surfaces an API rejection and an incomplete model result without producing
   await expect(assessTranslation(settings, {}, new AbortController().signal)).rejects.toThrow('incomplete answer');
 });
 
+test('keeps a translation eligible for retry after a network error or invalid assessment', async () => {
+  const fetcher = jest.spyOn(globalThis, 'fetch')
+    .mockRejectedValueOnce(new TypeError('Network request failed'))
+    .mockResolvedValueOnce(new Response(JSON.stringify({ choices: [{ message: { content: '{}' } }] })))
+    .mockResolvedValueOnce(new Response(JSON.stringify({ choices: [{ message: { content: JSON.stringify(assessment) } }] })));
+  const data = { learnerTranslation: 'We have lived here since 2021' };
+  const signal = new AbortController().signal;
+
+  await expect(assessTranslation(settings, data, signal)).rejects.toThrow('Could not read the Arena response');
+  await expect(assessTranslation(settings, data, signal)).rejects.toThrow('invalid assessment');
+  await expect(assessTranslation(settings, data, signal)).resolves.toEqual(assessment);
+  for (const [, options] of fetcher.mock.calls) {
+    expect(JSON.parse(String(options?.body)).messages[1].content).toBe(JSON.stringify(data));
+  }
+});
+
 test('an explanation without a configured key does not make a request', async () => {
   const fetcher = jest.spyOn(globalThis, 'fetch');
   await expect(askArenaExplanation({ ...settings, key: '' }, {}, new AbortController().signal)).rejects.toThrow('Settings');

@@ -28,9 +28,9 @@
     },
     {
       "id": "relative-th2",
-      "source": "Центр «Белл», где мы провели интервью, открылся в 2018 году.",
+      "source": "Центр «Белл», где мы провели несколько интервью, открылся в 2018 году.",
       "targetGrammar": "Non-defining place clause with where",
-      "references": ["The Bell Centre, where we conducted the interviews, opened in 2018.", "The Bell Center, where we held the interviews, opened in 2018."]
+      "references": ["The Bell Centre, where we conducted several interviews, opened in 2018.", "The Bell Center, where we held several interviews, opened in 2018."]
     },
     {
       "id": "relative-th3",

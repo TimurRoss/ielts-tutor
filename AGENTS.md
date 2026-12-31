@@ -15,3 +15,7 @@
 - If tasks share files or depend on each other, keep them with one owner or schedule them in sequence. For example, research on an unrelated topic can run alongside implementation in a separate set of files.
 - Assign IELTS lessons and their associated exercises to the Tutor role.
 - For IELTS Tutor grammar lessons and their exercises, apply the `ielts-tutor-lessons` skill at `.agents/skills/ielts-tutor-lessons/SKILL.md`. When delegating to Tutor, include the skill path so the subagent can load the same workflow.
+
+## Releases
+
+- Publish each completed milestone to GitHub immediately. Push the milestone commit to `main` and attach the signed Android APK to a GitHub release for app changes. Use the existing release workflow in `scripts/README.md`.
