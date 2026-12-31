@@ -1,4 +1,6 @@
 import type { TranslationExercise, TranslationResult } from './arena';
+import type { Difficulty } from './grammar';
+import type { MistakeDetails } from './mistakes-db';
 
 export const minTranslationQuestions = 3;
 export const maxTranslationQuestions = 10;
@@ -28,4 +30,13 @@ export function scoreTranslation(result: TranslationResult) {
   const english = languagePoints[result.english];
   const vocabulary = languagePoints[result.vocabulary];
   return { meaning, grammar, english, vocabulary, total: meaning + grammar + english + vocabulary };
+}
+
+export function translationMistake(topic: string, difficulty: Difficulty, exercise: TranslationExercise,
+  answer: string, assessment: TranslationResult): MistakeDetails | undefined {
+  if (scoreTranslation(assessment).total === translationPointsPerAnswer) return undefined;
+  return {
+    kind: 'translation', topic, difficulty, prompt: exercise.source, answer,
+    correction: assessment.correction, feedback: assessment.feedback,
+  };
 }

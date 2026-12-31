@@ -1,11 +1,13 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 import { termKey, type CardText, type SavedCard } from './card-import';
+import { recordStudyMistakes } from './mistakes-db';
 import { quizletStarterSets, type QuizletStarterSet } from './quizlet-starter';
 import { dueDateForLevel, localReviewDay, nextReviewLevel } from './review';
 import { topics } from './topics';
 
 export type VocabularyTopic = { id: string; name: string };
 export type VocabularyCard = SavedCard & { topicId: string; dueOn: string; reviewLevel: number };
+export type VocabularyMistake = { id: string; topicId: string; prompt: string; answer: string | null; correction: string };
 
 export const newWordsTopicId = 'new-words-inbox';
 
@@ -228,7 +230,25 @@ export async function completeQuickVocabularyReview(db: SQLiteDatabase, cardIds:
   });
 }
 
-export async function recordVocabularyReview(db: SQLiteDatabase, cardId: number, correct: boolean, now = new Date(), completedCardIds?: number[]) {
+async function saveVocabularyMistake(db: SQLiteDatabase, mistake: VocabularyMistake, now: Date) {
+  const topic = await getVocabularyTopic(db, mistake.topicId);
+  await recordStudyMistakes(db, [{
+    id: mistake.id,
+    kind: 'vocabulary',
+    topic: topic?.name ?? null,
+    difficulty: null,
+    prompt: mistake.prompt,
+    answer: mistake.answer,
+    correction: mistake.correction,
+    feedback: null,
+  }], now);
+}
+
+export function recordQuickVocabularyMistake(db: SQLiteDatabase, mistake: VocabularyMistake, now = new Date()) {
+  return saveVocabularyMistake(db, mistake, now);
+}
+
+export async function recordVocabularyReview(db: SQLiteDatabase, cardId: number, correct: boolean, now = new Date(), completedCardIds?: number[], mistake?: VocabularyMistake) {
   await db.withExclusiveTransactionAsync(async (transaction) => {
     const review = await transaction.getFirstAsync<{ level: number }>(
       'SELECT level FROM vocabulary_reviews WHERE card_id = ? AND due_on <= ?', cardId, localReviewDay(now),
@@ -237,6 +257,7 @@ export async function recordVocabularyReview(db: SQLiteDatabase, cardId: number,
     const level = nextReviewLevel(review.level, correct);
     await transaction.runAsync('UPDATE vocabulary_reviews SET due_on = ?, level = ? WHERE card_id = ?',
       dueDateForLevel(now, level), level, cardId);
+    if (!correct && mistake) await saveVocabularyMistake(transaction, mistake, now);
     if (completedCardIds?.length) await recordCompletedReviewDay(transaction, 'scheduled', localReviewDay(now), completedCardIds);
   });
 }

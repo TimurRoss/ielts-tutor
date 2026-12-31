@@ -33,7 +33,7 @@ test('a scored translation stops on an Arena failure and keeps the answer for re
   expect(onContinue).not.toHaveBeenCalled();
   await fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
   expect(onContinue).toHaveBeenCalledTimes(1);
-  expect(onContinue).toHaveBeenCalledWith(assessment);
+  expect(onContinue).toHaveBeenCalledWith(assessment, answer);
   for (const [, options] of fetcher.mock.calls) {
     const body = JSON.parse(String(options?.body));
     expect(body.model).toBe('chosen-model');

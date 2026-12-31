@@ -3,13 +3,15 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { gradeGrammarAnswer, splitGrammarLesson, summarizeGrammarTest, type Difficulty, type GrammarAnswer, type GrammarQuestion, type SessionKind } from '../../src/grammar';
-import { loadGrammarSession, saveGrammarSession } from '../../src/grammar-db';
+import { gradeGrammarAnswer, splitGrammarLesson, summarizeGrammarTest, type Difficulty, type GrammarQuestion, type SessionKind } from '../../src/grammar';
+import { loadGrammarSession, saveGrammarSession, type GrammarSessionAnswer } from '../../src/grammar-db';
 import { loadArenaSettings } from '../../src/arena-settings-store';
 import { GrammarAIExplanation } from '../../src/grammar-ai-explanation';
 import { GrammarTranslationQuestion } from '../../src/grammar-translation-question';
 import { earnsTranslationPoint } from '../../src/grammar-test-translation';
 import { getGrammarLesson } from '../../src/grammar-content';
+import type { MistakeDetails } from '../../src/mistakes-db';
+import { translationMistake } from '../../src/translation-practice';
 import { GrammarLessonView } from '../../src/grammar-lesson-view';
 import { Action, colors, Loading, Message, styles } from '../../src/ui';
 import { useVocabularyQuery } from '../../src/use-vocabulary-query';
@@ -56,7 +58,7 @@ function GrammarSession({ topicId, difficulty, kind }: { topicId: string; diffic
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState('');
   const [grade, setGrade] = useState<boolean | null>(null);
-  const [answers, setAnswers] = useState<GrammarAnswer[]>([]);
+  const [answers, setAnswers] = useState<GrammarSessionAnswer[]>([]);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
   const savingRef = useRef(false);
@@ -133,10 +135,14 @@ function GrammarSession({ topicId, difficulty, kind }: { topicId: string; diffic
     setGrade(gradeGrammarAnswer(question, answer));
   }
 
-  async function continueQuestion(correct = grade, exerciseId = question?.id) {
+  async function continueQuestion(correct = grade, exerciseId = question?.id, translationError?: MistakeDetails) {
     if (!question || !exerciseId || correct === null || savingRef.current || advancingRef.current) return;
     advancingRef.current = true;
-    const updated = [...answers, { topicId: question.topicId, exerciseId, correct }];
+    const mistake = translationError ?? (!correct && exerciseId === question.id ? {
+      kind: 'grammar' as const, topic: getGrammarLesson(question.topicId)?.title ?? null, difficulty: question.difficulty,
+      prompt: question.prompt, answer, correction: question.answer, feedback: question.explanation,
+    } : undefined);
+    const updated = [...answers, { topicId: question.topicId, exerciseId, correct, mistake }];
     if (phase === 'recap') {
       setAnswers(updated);
       if (index + 1 < questions.length) moveTo('recap', index + 1);
@@ -241,7 +247,8 @@ function GrammarSession({ topicId, difficulty, kind }: { topicId: string; diffic
               onPress={openTranslationPractice} />}
         </> : translation ? <GrammarTranslationQuestion key={translation.id} topic={session.lesson.title}
           level={difficulty} question={translation} index={index} total={questions.length}
-          scored saving={saving} saveError={saveError} onContinue={assessment => void continueQuestion(earnsTranslationPoint(assessment), translation.id)} />
+          scored saving={saving} saveError={saveError} onContinue={(assessment, response) => void continueQuestion(earnsTranslationPoint(assessment), translation.id,
+            translationMistake(session.lesson.title, difficulty, translation, response, assessment))} />
           : question ? <>
           {phase === 'recap' && <Text style={styles.body}>Refresh a point from a completed lesson.</Text>}
           <View style={styles.panel}>

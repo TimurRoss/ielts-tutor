@@ -2,6 +2,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import { getGrammarLesson, grammarLessons } from './grammar-content';
 import { defaultGrammarPassMarks, followUpIntervals, summarizeGrammarTest, repeatMistakeCount, repeatSessionCount, type Difficulty, type GrammarAnswer, type GrammarExercise, type GrammarQuestion, type SessionKind } from './grammar';
 import { grammarTestTranslationSlot, hasAllGrammarTestAnswers } from './grammar-test-translation';
+import { recordStudyMistakes, type MistakeDetails } from './mistakes-db';
 import { localReviewDay } from './review';
 
 export type GrammarTopicStatus = {
@@ -16,12 +17,14 @@ export type GrammarTopicStatus = {
   available: boolean;
 };
 
+export type GrammarSessionAnswer = GrammarAnswer & { mistake?: MistakeDetails };
+
 type GrammarResult = {
   id: string;
   topicId: string;
   difficulty: Difficulty;
   kind: SessionKind;
-  answers: GrammarAnswer[];
+  answers: GrammarSessionAnswer[];
   passMark?: number;
 };
 
@@ -253,6 +256,11 @@ export async function saveGrammarSession(db: SQLiteDatabase, result: GrammarResu
         INSERT INTO grammar_answers (session_sequence, topic_id, exercise_id, correct) VALUES (?, ?, ?, ?)
       `, session.lastInsertRowId, answer.topicId, answer.exerciseId, Number(answer.correct));
     }
+
+    await recordStudyMistakes(transaction, answers.flatMap(answer => answer.mistake ? [{
+      ...answer.mistake,
+      id: `grammar:${session.lastInsertRowId}:${answer.topicId}:${answer.exerciseId}`,
+    }] : []), now);
 
     if (!followUp && mastered) {
       await transaction.runAsync('INSERT INTO grammar_follow_ups (topic_id, step, due_on, difficulty) VALUES (?, 0, ?, ?)',

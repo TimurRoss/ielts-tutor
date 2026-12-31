@@ -43,6 +43,10 @@ test('records a completed five-question practice once after a retryable save, wi
   await fireEvent.press(screen.getByRole('button', { name: 'Finish session' }));
   expect(await screen.findByText('35/40')).toBeTruthy();
   expect(save).toHaveBeenCalledTimes(2);
-  expect(save.mock.calls[0][1]).toEqual({ id: expect.any(String), questionCount: 5 });
+  const saved = save.mock.calls[0][1];
+  expect(saved).toMatchObject({ id: expect.any(String), questionCount: 5 });
+  expect(saved.mistakes).toHaveLength(5);
+  expect(new Set(saved.mistakes.map(mistake => mistake.id)).size).toBe(5);
+  expect(saved.mistakes[0]).toMatchObject({ kind: 'translation', answer: 'My English translation.', correction: result.correction });
   expect(save.mock.calls[1][1]).toEqual(save.mock.calls[0][1]);
 });

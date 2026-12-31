@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { ArenaSettingsPanel } from '../src/arena-settings';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Keyboard, Linking, ScrollView, Switch, Text, TextInput, View } from 'react-native';
@@ -10,6 +11,7 @@ import { ReleaseUpdatePanel } from '../src/updates';
 
 export default function Settings() {
   const db = useSQLiteContext();
+  const router = useRouter();
   const [time, setTime] = useState('19:00');
   const [savedTime, setSavedTime] = useState('19:00');
   const [enabled, setEnabled] = useState(false);
@@ -96,6 +98,10 @@ export default function Settings() {
     <ReleaseUpdatePanel />
     <StreakTargetSettings />
     <GrammarPassMarkSettings />
+    <View style={styles.panel}>
+      <Text accessibilityRole="header" style={styles.section}>Mistakes history</Text>
+      <Action label="Review past mistakes" secondary onPress={() => router.push('/mistakes-history')} />
+    </View>
     <ArenaSettingsPanel />
   </ScrollView>;
 }

@@ -55,3 +55,16 @@
 
 - Open Statistics from the weekly calendar on Today. Show one activity tile per local calendar day, with darker shades for more completed grammar sessions and reviewed cards.
 - Provide Week and Month views with navigation into earlier periods. Show active days, completed grammar sessions, and reviewed cards, with previous-period counts for comparison. Tapping a date shows its recorded activity.
+
+## Mistakes history
+
+- Open Mistakes history from Settings. List recent mistakes with filters for grammar, translations, and vocabulary.
+- Recover existing grammar mistakes from saved sessions and bundled lesson content. For new mistakes, save the question, learner answer when supplied, and the correction and feedback when available.
+- Record partially correct translations from completed practices, missed grammar questions from saved sessions, and missed vocabulary cards from review. Keep history on the device and leave study scoring and scheduling rules intact.
+
+## Next phase: Mixed grammar review
+
+- Schedule follow-up questions after a passed 15-minute grammar lesson. Use one due-review queue with questions shuffled across all eligible topics, like the flashcard queue.
+- Use the existing spaced follow-up dates as the starting schedule. Revisit missed material sooner and keep topics that are due until their review is complete.
+- Include optional Arena-graded translation questions within the same queue. If Arena cannot grade a translation, keep its answer and place in the queue so the learner can retry.
+- Keep mixed reviews separate from new lessons and topic pass marks. Record mistakes from the mixed queue in Mistakes history.

@@ -6,6 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Suspense, useEffect } from 'react';
 import { View } from 'react-native';
 import { initializeGrammar } from '../src/grammar-db';
+import { initializeMistakesHistory } from '../src/mistakes-db';
 import { restoreDailyReminder } from '../src/reminders';
 import { initializeStreakTargets } from '../src/study-progress-db';
 import { colors, Loading, styles } from '../src/ui';
@@ -21,6 +22,7 @@ async function initializeDatabase(db: SQLiteDatabase) {
   await initializeVocabulary(db);
   await initializeGrammar(db);
   await initializeStreakTargets(db);
+  await initializeMistakesHistory(db);
 }
 
 export default function Layout() {
@@ -52,6 +54,7 @@ export default function Layout() {
           <Stack.Screen name="library" options={{ headerShown: false }} />
           <Stack.Screen name="profile" options={{ title: 'Profile' }} />
           <Stack.Screen name="settings" options={{ title: 'Settings' }} />
+          <Stack.Screen name="mistakes-history" options={{ title: 'Mistakes history' }} />
           <Stack.Screen name="statistics" options={{ title: 'Statistics' }} />
         </Stack>
       </SQLiteProvider>

@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomNavigation } from '../src/home';
 import { isWrittenAnswerCorrect } from '../src/review';
 import { Action, colors, Loading, Message, styles } from '../src/ui';
-import { completeQuickVocabularyReview, listDueVocabularyCards, listQuickVocabularyCards, recordVocabularyReview, type VocabularyCard } from '../src/vocabulary-db';
+import { completeQuickVocabularyReview, listDueVocabularyCards, listQuickVocabularyCards, recordQuickVocabularyMistake, recordVocabularyReview, type VocabularyCard, type VocabularyMistake } from '../src/vocabulary-db';
 
 type ReviewMode = 'flip' | 'written';
 type Direction = 'term-first' | 'meaning-first' | 'mixed';
@@ -47,6 +47,7 @@ export default function Review() {
   const [saveError, setSaveError] = useState(false);
   const [saving, setSaving] = useState(false);
   const savingRef = useRef(false);
+  const sessionId = useRef('');
 
   useFocusEffect(useCallback(() => {
     let active = true;
@@ -87,10 +88,18 @@ export default function Review() {
     setSaveError(false);
     try {
       const finishing = index + 1 === queue.length;
+      const mistake: VocabularyMistake | undefined = correct ? undefined : {
+        id: `vocabulary:${sessionId.current}:${card.id}`,
+        topicId: card.topicId,
+        prompt: meaningFirst ? card.definition : card.term,
+        answer: mode === 'written' ? answer : null,
+        correction: meaningFirst ? card.term : card.definition,
+      };
       if (quickReview) {
+        if (mistake) await recordQuickVocabularyMistake(db, mistake);
         if (finishing) await completeQuickVocabularyReview(db, queue.map(item => item.id));
       } else {
-        await recordVocabularyReview(db, card.id, correct, new Date(), finishing ? queue.map(item => item.id) : undefined);
+        await recordVocabularyReview(db, card.id, correct, new Date(), finishing ? queue.map(item => item.id) : undefined, mistake);
       }
       if (correct) setCorrectCount(count => count + 1);
       setIndex(current => current + 1);
@@ -160,7 +169,10 @@ export default function Review() {
       </View>}
     />
     {!!queue?.length && <View style={local.footer}>
-      <Action label={`${quickReview ? 'Start quick review' : 'Start review'} · ${queue.length} ${queue.length === 1 ? 'word' : 'words'}`} onPress={() => setStarted(true)} />
+      <Action label={`${quickReview ? 'Start quick review' : 'Start review'} · ${queue.length} ${queue.length === 1 ? 'word' : 'words'}`} onPress={() => {
+        sessionId.current = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        setStarted(true);
+      }} />
     </View>}
     <BottomNavigation activeTab="Review" onToday={() => router.dismissTo('/')}
       onLibrary={() => router.replace('/library')} onProfile={() => router.replace('/profile')} />

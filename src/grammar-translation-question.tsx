@@ -15,7 +15,7 @@ type Props = {
   question: TranslationExercise;
   index: number;
   total: number;
-  onContinue: (result: TranslationResult) => void;
+  onContinue: (result: TranslationResult, answer: string) => void;
   practiceHints?: TranslationPracticeHints;
   scored?: boolean;
   saving?: boolean;
@@ -70,7 +70,7 @@ export function GrammarTranslationQuestion({ topic, level, question, index, tota
       <Text style={styles.label}>Possible translation</Text>
       <Text style={styles.body}>{assessment.correction}</Text>
       {saveError && <Message error>Could not save this session. Try again to finish.</Message>}
-      <Action label={continueLabel} disabled={saving} onPress={() => onContinue(assessment)} />
+      <Action label={continueLabel} disabled={saving} onPress={() => onContinue(assessment, answer.trim())} />
     </View>}
   </>;
 }

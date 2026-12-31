@@ -7,8 +7,9 @@ import type { Difficulty } from '../../src/grammar';
 import { getGrammarLesson } from '../../src/grammar-content';
 import { listGrammarSyllabus } from '../../src/grammar-db';
 import { GrammarTranslationQuestion } from '../../src/grammar-translation-question';
+import type { MistakeDetails } from '../../src/mistakes-db';
 import { saveTranslationPractice } from '../../src/study-progress-db';
-import { maxTranslationQuestions, scoreTranslation, selectTranslationQuestions, translationPointsPerAnswer, type TranslationPracticeHints } from '../../src/translation-practice';
+import { maxTranslationQuestions, scoreTranslation, selectTranslationQuestions, translationMistake, translationPointsPerAnswer, type TranslationPracticeHints } from '../../src/translation-practice';
 import { TranslationPracticeSetup } from '../../src/translation-practice-setup';
 import { Action, Loading, Message, styles } from '../../src/ui';
 import { useVocabularyQuery } from '../../src/use-vocabulary-query';
@@ -43,7 +44,9 @@ function TranslationPractice({ topic, level, exercises }: { topic: string; level
   const router = useRouter();
   const db = useSQLiteContext();
   const [session, setSession] = useState<{ id: string; questions: TranslationExercise[]; hints: TranslationPracticeHints }>();
-  const [progress, setProgress] = useState({ index: 0, points: 0, complete: false });
+  const [progress, setProgress] = useState<{
+    index: number; points: number; complete: boolean; mistakes: (MistakeDetails & { id: string })[];
+  }>({ index: 0, points: 0, complete: false, mistakes: [] });
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
   const finishing = useRef(false);
@@ -66,11 +69,13 @@ function TranslationPractice({ topic, level, exercises }: { topic: string; level
   const { index, points } = progress;
   const question = questions[index];
 
-  async function continuePractice(assessment: TranslationResult) {
+  async function continuePractice(assessment: TranslationResult, answer: string) {
     const earned = scoreTranslation(assessment).total;
+    const mistake = translationMistake(topic, level, question, answer, assessment);
+    const mistakes = mistake ? [...progress.mistakes, { ...mistake, id: `practice:${id}:${question.id}` }] : progress.mistakes;
     if (index + 1 < questions.length) {
       setProgress(current => current.index === index
-        ? { index: index + 1, points: current.points + earned, complete: false }
+        ? { index: index + 1, points: current.points + earned, complete: false, mistakes }
         : current);
       return;
     }
@@ -79,8 +84,8 @@ function TranslationPractice({ topic, level, exercises }: { topic: string; level
     setSaving(true);
     setSaveError(false);
     try {
-      await saveTranslationPractice(db, { id, questionCount: questions.length });
-      setProgress({ index, points: points + earned, complete: true });
+      await saveTranslationPractice(db, { id, questionCount: questions.length, mistakes });
+      setProgress({ index, points: points + earned, complete: true, mistakes });
     } catch {
       finishing.current = false;
       setSaveError(true);
@@ -101,6 +106,6 @@ function TranslationPractice({ topic, level, exercises }: { topic: string; level
   return <ScrollView key={question.id} style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
     <GrammarTranslationQuestion topic={topic} level={level} question={question} practiceHints={hints}
       index={index} total={questions.length} saving={saving} saveError={saveError}
-      onContinue={assessment => void continuePractice(assessment)} />
+      onContinue={(assessment, answer) => void continuePractice(assessment, answer)} />
   </ScrollView>;
 }

@@ -1,4 +1,5 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
+import { recordStudyMistakes, type MistakeDetails } from './mistakes-db';
 import { localReviewDay } from './review';
 import { deriveStudyProgress, studyDayForActivity } from './study-progress';
 import { activeStreakTargets, sameStreakTargets, type ScheduledStreakTargets, type StreakTargets } from './streak-targets';
@@ -67,12 +68,19 @@ export async function saveStreakTargets(db: SQLiteDatabase, next: StreakTargets,
   });
 }
 
-export async function saveTranslationPractice(db: SQLiteDatabase, session: { id: string; questionCount: number }, now = new Date()) {
+export async function saveTranslationPractice(db: SQLiteDatabase, session: {
+  id: string; questionCount: number; mistakes: readonly (MistakeDetails & { id: string })[];
+}, now = new Date()) {
   if (!session.id.trim() || !Number.isSafeInteger(session.questionCount) || session.questionCount < 1) {
     throw new Error('A completed translation practice needs an ID and a positive question count.');
   }
-  await db.runAsync('INSERT OR IGNORE INTO translation_practice (id, completed_on, question_count) VALUES (?, ?, ?)',
-    session.id, localReviewDay(now), session.questionCount);
+  await db.withExclusiveTransactionAsync(async transaction => {
+    const result = await transaction.runAsync(`
+      INSERT INTO translation_practice (id, completed_on, question_count) VALUES (?, ?, ?)
+      ON CONFLICT(id) DO NOTHING
+    `, session.id, localReviewDay(now), session.questionCount);
+    if (result.changes) await recordStudyMistakes(transaction, session.mistakes, now);
+  });
 }
 
 export type DailyStudyActivity = {
