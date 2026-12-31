@@ -35,10 +35,12 @@ export async function listStudyMistakes(db: SQLiteDatabase, kind: MistakeKind | 
         CASE WHEN g.exercise_id IN (${translationParameters}) THEN 'translation' ELSE 'grammar' END,
         NULL, s.difficulty, '', NULL, NULL, NULL, g.topic_id, g.exercise_id
       FROM grammar_answers AS g JOIN grammar_sessions AS s ON s.sequence = g.session_sequence
-      WHERE g.correct = 0 AND NOT EXISTS (
-        SELECT 1 FROM study_mistakes AS stored
-        WHERE stored.id = 'grammar:' || g.session_sequence || ':' || g.topic_id || ':' || g.exercise_id
-      )
+      WHERE g.correct = 0
+        AND g.session_sequence > COALESCE((SELECT cleared_grammar_sequence FROM mistake_history_state WHERE id = 1), 0)
+        AND NOT EXISTS (
+          SELECT 1 FROM study_mistakes AS stored
+          WHERE stored.id = 'grammar:' || g.session_sequence || ':' || g.topic_id || ':' || g.exercise_id
+        )
     )
     SELECT id, day, kind, topic, difficulty, prompt, answer, correction, feedback, topicId, exerciseId
     FROM mistakes WHERE (? = 'all' OR kind = ?)

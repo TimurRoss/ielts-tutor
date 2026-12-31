@@ -29,7 +29,24 @@ export function initializeMistakesHistory(db: SQLiteDatabase) {
       feedback TEXT
     );
     CREATE INDEX IF NOT EXISTS study_mistakes_recent ON study_mistakes (occurred_on DESC, recorded_at DESC);
+    CREATE TABLE IF NOT EXISTS mistake_history_state (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      cleared_grammar_sequence INTEGER NOT NULL CHECK (cleared_grammar_sequence >= 0)
+    );
   `);
+}
+
+export async function clearStudyMistakes(db: SQLiteDatabase) {
+  await db.withExclusiveTransactionAsync(async transaction => {
+    await transaction.runAsync(`
+      INSERT INTO mistake_history_state (id, cleared_grammar_sequence)
+      VALUES (1, (SELECT COALESCE(MAX(sequence), 0) FROM grammar_sessions))
+      ON CONFLICT(id) DO UPDATE SET cleared_grammar_sequence = MAX(
+        mistake_history_state.cleared_grammar_sequence, excluded.cleared_grammar_sequence
+      )
+    `);
+    await transaction.runAsync('DELETE FROM study_mistakes');
+  });
 }
 
 export async function recordStudyMistakes(db: SQLiteDatabase,

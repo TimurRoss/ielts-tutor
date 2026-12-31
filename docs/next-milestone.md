@@ -62,9 +62,7 @@
 - Recover existing grammar mistakes from saved sessions and bundled lesson content. For new mistakes, save the question, learner answer when supplied, and the correction and feedback when available.
 - Record partially correct translations from completed practices, missed grammar questions from saved sessions, and missed vocabulary cards from review. Keep history on the device and leave study scoring and scheduling rules intact.
 
-## Later milestone: Clear mistakes history
-
-- Add a Clear history action in Mistakes history. Ask for confirmation before clearing all categories, and hide cleared entries permanently, including mistakes recovered from older grammar sessions. Keep recording new mistakes after the reset.
+- Provide Clear history with confirmation for all categories. Record the last cleared grammar session so older mistakes stay hidden and new mistakes continue to appear.
 
 ## Mixed grammar review
 
