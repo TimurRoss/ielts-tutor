@@ -1,3 +1,4 @@
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -8,6 +9,9 @@ import { activityLevel, getStudyPeriod, summarizeStudyPeriod, type StudyPeriod }
 import { cardCount, colors, Loading, Message, styles } from '../src/ui';
 import { useStudyClock } from '../src/use-study-clock';
 import { useVocabularyQuery } from '../src/use-vocabulary-query';
+import { MasteryFlower, VocabularyGarden } from '../src/vocabulary-garden';
+import { getVocabularyMastery } from '../src/vocabulary-mastery-db';
+import { masteryStages, totalVocabularyCards } from '../src/vocabulary-mastery';
 
 const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const heatColors = ['#E9EEF6', '#C9DCFF', '#91BAFF', '#3069CE', '#174CA9'];
@@ -24,6 +28,57 @@ function translationCount(count: number) {
 }
 
 export default function Statistics() {
+  const router = useRouter();
+  const { tab } = useLocalSearchParams<{ tab?: 'activity' | 'words' }>();
+  const words = tab === 'words';
+
+  return <View style={styles.screen}>
+    <View style={[local.switcher, local.statisticsTabs]} accessibilityRole="tablist">
+      {(['activity', 'words'] as const).map(value => {
+        const selected = words === (value === 'words');
+        return <Pressable key={value} accessibilityRole="tab" accessibilityState={{ selected }}
+          style={[local.switchButton, selected && local.switchSelected]} onPress={() => router.setParams({ tab: value })}>
+          <Text style={[local.switchLabel, selected && local.accent]}>{value === 'words' ? 'Words' : 'Activity'}</Text>
+        </Pressable>;
+      })}
+    </View>
+    {words ? <WordStatistics /> : <ActivityStatistics />}
+  </View>;
+}
+
+const percentFormat = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 2 });
+
+function WordStatistics() {
+  const db = useSQLiteContext();
+  const now = useStudyClock();
+  const today = localReviewDay(now);
+  const insets = useSafeAreaInsets();
+  const result = useVocabularyQuery(useCallback(() => getVocabularyMastery(db, today), [db, today]));
+  if (!result) return <View style={[styles.screen, styles.content]}><Loading /></View>;
+  if ('error' in result) return <View style={[styles.screen, styles.content]}><Message error>Could not load vocabulary statistics.</Message></View>;
+
+  const counts = result.data;
+  const total = totalVocabularyCards(counts);
+  return <ScrollView style={styles.screen} contentContainerStyle={[styles.content, { paddingBottom: 24 + insets.bottom }]}>
+    <View style={styles.panel}>
+      <Text accessibilityRole="header" style={local.section}>Vocabulary garden</Text>
+      <Text style={styles.body}>{`${total.toLocaleString('en')} ${total === 1 ? 'word' : 'words'}`}</Text>
+      {total > 0 ? <VocabularyGarden counts={counts} /> : <Text style={styles.body}>Add words to start your garden.</Text>}
+    </View>
+    {total > 0 && <View style={styles.panel}>
+      {masteryStages.map(({ key, label }, index) => <View key={key} style={[local.metricRow, index > 0 && local.divider]}>
+        <View style={local.flowerKey}><MasteryFlower stage={key} /></View>
+        <View style={local.metricCopy}>
+          <Text style={local.metricLabel}>{label}</Text>
+          <Text style={local.caption}>{counts[key].toLocaleString('en')} {counts[key] === 1 ? 'word' : 'words'}</Text>
+        </View>
+        <Text style={local.metricValue}>{percentFormat.format(counts[key] / total)}</Text>
+      </View>)}
+    </View>}
+  </ScrollView>;
+}
+
+function ActivityStatistics() {
   const db = useSQLiteContext();
   const now = useStudyClock();
   const today = localReviewDay(now);
@@ -136,6 +191,8 @@ function PeriodButton({ label, symbol, disabled = false, onPress }: {
 const font = { fontFamily: 'Inter' };
 const local = StyleSheet.create({
   switcher: { flexDirection: 'row', gap: 4, padding: 4, borderRadius: 14, backgroundColor: '#E8EDF5' },
+  statisticsTabs: { marginHorizontal: 20, marginTop: 8 },
+  flowerKey: { width: 32, height: 32 },
   switchButton: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: 10 },
   switchSelected: { backgroundColor: colors.surface },
   switchLabel: { ...font, color: colors.muted, fontSize: 14, fontWeight: '600' },

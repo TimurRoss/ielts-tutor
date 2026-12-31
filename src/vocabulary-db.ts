@@ -2,7 +2,7 @@ import type { SQLiteDatabase } from 'expo-sqlite';
 import { termKey, type CardText, type SavedCard } from './card-import';
 import { recordStudyMistakes } from './mistakes-db';
 import { quizletStarterSets, type QuizletStarterSet } from './quizlet-starter';
-import { dueDateForLevel, localReviewDay, nextReviewLevel } from './review';
+import { defaultVocabularyReviewSettings, dueDateForLevel, localReviewDay, nextReviewLevel, type VocabularyReviewSettings } from './review';
 import { topics } from './topics';
 
 export type VocabularyTopic = { id: string; name: string };
@@ -38,6 +38,16 @@ export async function initializeVocabulary(db: SQLiteDatabase, starterSets = qui
       level INTEGER NOT NULL
     );
     CREATE INDEX IF NOT EXISTS vocabulary_reviews_due_on ON vocabulary_reviews (due_on, card_id);
+    CREATE TABLE IF NOT EXISTS vocabulary_review_settings (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      mode TEXT NOT NULL CHECK (mode IN ('flip', 'written')),
+      direction TEXT NOT NULL CHECK (direction IN ('term-first', 'meaning-first', 'mixed')),
+      answer_mode TEXT NOT NULL CHECK (answer_mode IN ('strict', 'lenient'))
+    );
+    CREATE TABLE IF NOT EXISTS vocabulary_quick_misses (
+      id TEXT PRIMARY KEY NOT NULL,
+      card_id INTEGER NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS vocabulary_review_days (
       completed_on TEXT PRIMARY KEY NOT NULL,
       kind TEXT NOT NULL CHECK (kind IN ('scheduled', 'quick'))
@@ -62,6 +72,10 @@ export async function initializeVocabulary(db: SQLiteDatabase, starterSets = qui
       AFTER DELETE ON cards BEGIN
         DELETE FROM vocabulary_reviews WHERE card_id = OLD.id;
       END;
+    CREATE TRIGGER IF NOT EXISTS remove_deleted_card_quick_misses
+      AFTER DELETE ON cards BEGIN
+        DELETE FROM vocabulary_quick_misses WHERE card_id = OLD.id;
+      END;
   `);
   await db.withExclusiveTransactionAsync(async (transaction) => {
     for (const { id, name } of initialTopics) {
@@ -72,6 +86,20 @@ export async function initializeVocabulary(db: SQLiteDatabase, starterSets = qui
     }
     await seedStarterSets(transaction, starterSets);
   });
+}
+
+export async function getVocabularyReviewSettings(db: SQLiteDatabase): Promise<VocabularyReviewSettings> {
+  const settings = await db.getFirstAsync<VocabularyReviewSettings>(`
+    SELECT mode, direction, answer_mode AS answerMode FROM vocabulary_review_settings WHERE id = 1
+  `);
+  return settings ?? { ...defaultVocabularyReviewSettings };
+}
+
+export async function saveVocabularyReviewSettings(db: SQLiteDatabase, settings: VocabularyReviewSettings) {
+  await db.runAsync(`
+    INSERT INTO vocabulary_review_settings (id, mode, direction, answer_mode) VALUES (1, ?, ?, ?)
+    ON CONFLICT(id) DO UPDATE SET mode = excluded.mode, direction = excluded.direction, answer_mode = excluded.answer_mode
+  `, settings.mode, settings.direction, settings.answerMode);
 }
 
 function starterCardKey(card: CardText) {
@@ -216,20 +244,6 @@ async function recordCompletedReviewDay(db: SQLiteDatabase, kind: 'scheduled' | 
   }
 }
 
-export async function completeQuickVocabularyReview(db: SQLiteDatabase, cardIds: number[], now = new Date()) {
-  if (!cardIds.length || cardIds.length > 3 || new Set(cardIds).size !== cardIds.length) {
-    throw new Error('Review at least one learned card.');
-  }
-  await db.withExclusiveTransactionAsync(async transaction => {
-    const placeholders = cardIds.map(() => '?').join(', ');
-    const result = await transaction.getFirstAsync<{ count: number }>(
-      `SELECT COUNT(*) AS count FROM vocabulary_reviews WHERE card_id IN (${placeholders})`, ...cardIds,
-    );
-    if (result?.count !== cardIds.length) throw new Error('Some cards are no longer available.');
-    await recordCompletedReviewDay(transaction, 'quick', localReviewDay(now), cardIds);
-  });
-}
-
 async function saveVocabularyMistake(db: SQLiteDatabase, mistake: VocabularyMistake, now: Date) {
   const topic = await getVocabularyTopic(db, mistake.topicId);
   await recordStudyMistakes(db, [{
@@ -244,8 +258,40 @@ async function saveVocabularyMistake(db: SQLiteDatabase, mistake: VocabularyMist
   }], now);
 }
 
-export function recordQuickVocabularyMistake(db: SQLiteDatabase, mistake: VocabularyMistake, now = new Date()) {
-  return saveVocabularyMistake(db, mistake, now);
+export async function recordQuickVocabularyReview(
+  db: SQLiteDatabase, cardId: number, correct: boolean, now = new Date(),
+  completedCardIds?: number[], mistake?: VocabularyMistake,
+) {
+  await db.withExclusiveTransactionAsync(async transaction => {
+    const review = await transaction.getFirstAsync<{ level: number; dueOn: string }>(
+      'SELECT level, due_on AS dueOn FROM vocabulary_reviews WHERE card_id = ?', cardId,
+    );
+    if (!review) throw new Error('This card is no longer available.');
+    if (!correct) {
+      if (!mistake) throw new Error('A missed review requires a mistake record.');
+      const inserted = await transaction.runAsync(
+        'INSERT OR IGNORE INTO vocabulary_quick_misses (id, card_id) VALUES (?, ?)', mistake.id, cardId,
+      );
+      if (inserted.changes) {
+        const level = nextReviewLevel(review.level, false);
+        const shortenedDue = dueDateForLevel(now, level);
+        const dueOn = review.dueOn < shortenedDue ? review.dueOn : shortenedDue;
+        await transaction.runAsync('UPDATE vocabulary_reviews SET due_on = ?, level = ? WHERE card_id = ?', dueOn, level, cardId);
+        await saveVocabularyMistake(transaction, mistake, now);
+      }
+    }
+    if (completedCardIds?.length) {
+      if (completedCardIds.length > 3 || new Set(completedCardIds).size !== completedCardIds.length) {
+        throw new Error('Review at least one learned card.');
+      }
+      const placeholders = completedCardIds.map(() => '?').join(', ');
+      const result = await transaction.getFirstAsync<{ count: number }>(
+        `SELECT COUNT(*) AS count FROM vocabulary_reviews WHERE card_id IN (${placeholders})`, ...completedCardIds,
+      );
+      if (result?.count !== completedCardIds.length) throw new Error('Some cards are no longer available.');
+      await recordCompletedReviewDay(transaction, 'quick', localReviewDay(now), completedCardIds);
+    }
+  });
 }
 
 export async function recordVocabularyReview(db: SQLiteDatabase, cardId: number, correct: boolean, now = new Date(), completedCardIds?: number[], mistake?: VocabularyMistake) {

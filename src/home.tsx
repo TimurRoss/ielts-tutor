@@ -1,6 +1,8 @@
 import { Image, Pressable, ScrollView, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { DailyStudyProgress } from './study-progress-db';
+import { VocabularyGarden } from './vocabulary-garden';
+import { totalVocabularyCards, type VocabularyMastery } from './vocabulary-mastery';
 
 const palette = {
   background: '#F4F5F7',
@@ -88,18 +90,23 @@ export function BottomNavigation({ activeTab = 'Today', onToday, onReview, onLib
   </View>;
 }
 
-export default function Home({ dueCount, grammarTitle, study, onGrammar, onLibrary, onProfile, onReview, onStatistics, onCapture }: {
+export default function Home({ dueCount, grammarTitle, study, vocabularyMastery, onGrammar, onLibrary, onProfile,
+  onReview, onStartReview, onStatistics, onVocabularyStatistics, onCapture }: {
   dueCount?: number;
   grammarTitle: string;
   study: DailyStudyProgress;
+  vocabularyMastery?: VocabularyMastery;
   onGrammar?: () => void;
   onLibrary: () => void;
   onProfile: () => void;
   onReview: () => void;
+  onStartReview: () => void;
+  onVocabularyStatistics: () => void;
   onStatistics: () => void;
   onCapture: () => void;
 }) {
   const insets = useSafeAreaInsets();
+  const wordTotal = vocabularyMastery ? totalVocabularyCards(vocabularyMastery) : 0;
   return <View style={[styles.screen, { paddingTop: insets.top }]}>
     <ScrollView style={styles.scroll} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       <View style={styles.header}>
@@ -175,12 +182,20 @@ export default function Home({ dueCount, grammarTitle, study, onGrammar, onLibra
           <Text style={styles.reviewNote}>{dueCount === 0
             ? 'Review learned cards when nothing is due.'
             : 'Includes cards from previous days.'}</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel="Review flashcards" onPress={onReview} style={styles.reviewButton}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Review flashcards" onPress={onStartReview} style={styles.reviewButton}>
             <View style={styles.buttonIcon}><Icon source={icons.reviewButton} width={14.62} height={12.38} /></View>
             <Text style={styles.reviewButtonLabel}>Review flashcards</Text>
           </Pressable>
         </View>
       </View>
+      {vocabularyMastery && <Pressable accessibilityRole="button" accessibilityLabel="Open Words statistics"
+        onPress={onVocabularyStatistics} style={({ pressed }) => [styles.reviewCard, styles.gardenCard, pressed && { opacity: 0.76 }]}>
+        <View style={styles.reviewHeading}>
+          <Text style={styles.sectionLabel}>Vocabulary garden</Text>
+          <Text style={styles.queueLabel}>{wordTotal.toLocaleString('en')} {wordTotal === 1 ? 'word' : 'words'} ›</Text>
+        </View>
+        {wordTotal > 0 ? <VocabularyGarden counts={vocabularyMastery} compact /> : <Text style={styles.reviewNote}>Add words to start your garden.</Text>}
+      </Pressable>}
     </ScrollView>
     <BottomNavigation onReview={onReview} onLibrary={onLibrary} onProfile={onProfile} />
     <Pressable accessibilityRole="button" accessibilityLabel="Add vocabulary cards" onPress={onCapture}
@@ -228,6 +243,7 @@ const styles = StyleSheet.create({
   futureDay: { backgroundColor: '#F1F3F6' },
   dayInitial: { ...font, fontSize: 11, lineHeight: 13, includeFontPadding: false },
   dayLabel: { ...font, fontSize: 10, lineHeight: 12, fontWeight: '500', includeFontPadding: false },
+  gardenCard: { marginTop: 16 },
   reviewSection: { marginTop: 16 },
   reviewHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 17, marginBottom: 16 },
   queueLabel: { ...font, color: palette.blue, fontSize: 12, lineHeight: 15, fontWeight: '500', includeFontPadding: false },

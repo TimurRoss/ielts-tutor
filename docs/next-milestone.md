@@ -71,3 +71,26 @@
 - Keep existing due dates. Start new reviews one day after passing a lesson, then use 3-, 7-, 14-, 30-, 60-, and 90-day gaps after successful reviews. After a miss, return that topic to the queue the next day and prioritize its unresolved questions. Advance each topic only after all its queued questions are answered.
 - Include optional Arena-graded translation questions within the same queue. If Arena cannot grade a translation, keep its answer and place in the queue so the learner can retry.
 - Keep mixed reviews separate from new lessons and topic pass marks. Record mistakes from the mixed queue in Mistakes history.
+
+## Saved flashcard review settings
+
+- Add a Save button to the Review Words settings panel. Save the review mode, card direction, and answer checking preference on the device. Restore these choices when the learner reopens Review Words, including after restarting the app.
+- Use the same saved settings for scheduled and quick flashcard reviews, including sessions launched from Today.
+
+## Written flashcard feedback
+
+- After an incorrect written answer, show the correct answer in green and the learner's submitted text in black directly underneath, in the same card.
+- Add a small `I got it right` action for an answer marked incorrect. Treat the override as a correct answer for the session result and spaced-review schedule, and omit it from Mistakes history.
+
+## Flashcard self-grading and review intervals
+
+- After revealing a flashcard, show two actions: `I remembered` and `I got it wrong`. A remembered card moves to the next spaced-review interval. A missed card moves back one interval, with a minimum of one day. For example, if a correct answer would move a card from 14 to 30 days, a missed answer schedules it in 7 days.
+- During a quick review, a missed card can bring its next review forward. Use the earlier of its existing date and the shorter interval calculated from the miss.
+
+## Vocabulary mastery garden
+
+- Add a Words tab in Statistics. Show the total vocabulary count and both the exact card count and percentage for Well remembered, Needs review, and New or weak.
+- Derive the three groups from the saved flashcard review level and due date. Start with a 14-day interval threshold for Well remembered, with the next review still in the future. Use New or weak for cards without a review schedule and cards at the shortest interval. Put other scheduled cards, including due and overdue cards at longer intervals, in Needs review. Reuse the review scheduler as the source of truth.
+- Use three distinct flower states with editable vector sources: a bright open bloom for Well remembered, a quieter half-open flower for Needs review, and a closed bud for New or weak. Make the stages recognizable by silhouette as well as by color.
+- Show 100 flowers in a mixed arrangement scaled to the percentage of each group. Keep the arrangement stable between visits and show an empty state when there are no cards to count.
+- Add a compact version of the same garden below Review Words on Today. Tapping it opens the Words tab in Statistics.

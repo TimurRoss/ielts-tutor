@@ -1,4 +1,4 @@
-import { dueDateForLevel, isWrittenAnswerCorrect, localReviewDay, nextReviewLevel } from '../src/review';
+import { dueDateForLevel, isWrittenAnswerCorrect, localReviewDay, nextReviewLevel, reviewIntervals } from '../src/review';
 
 const today = new Date(2026, 11, 31, 23, 55);
 
@@ -8,9 +8,12 @@ test('adds calendar days across a year boundary', () => {
   expect(dueDateForLevel(today, nextReviewLevel(0, true))).toBe('2027-01-03');
 });
 
-test('caps intervals and resets missed cards to tomorrow', () => {
+test('caps intervals and moves missed cards back one interval', () => {
+  expect(reviewIntervals).toEqual([1, 3, 7, 14, 30, 60, 90]);
   expect(nextReviewLevel(6, true)).toBe(6);
-  expect(nextReviewLevel(6, false)).toBe(0);
+  expect(nextReviewLevel(6, false)).toBe(5);
+  expect(dueDateForLevel(today, nextReviewLevel(3, false))).toBe('2027-01-07');
+  expect(nextReviewLevel(0, false)).toBe(0);
 });
 
 test('strict marking tolerates spacing and preserves case, punctuation and spelling', () => {

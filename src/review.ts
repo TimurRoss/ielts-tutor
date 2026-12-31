@@ -1,4 +1,13 @@
-const reviewIntervals = [1, 3, 7, 14, 30, 60, 90];
+export const reviewIntervals = [1, 3, 7, 14, 30, 60, 90] as const;
+
+export type ReviewMode = 'flip' | 'written';
+export type ReviewDirection = 'term-first' | 'meaning-first' | 'mixed';
+export type AnswerMode = 'strict' | 'lenient';
+export type VocabularyReviewSettings = { mode: ReviewMode; direction: ReviewDirection; answerMode: AnswerMode };
+
+export const defaultVocabularyReviewSettings: VocabularyReviewSettings = {
+  mode: 'flip', direction: 'term-first', answerMode: 'lenient',
+};
 
 export function localReviewDay(date: Date, daysAhead = 0) {
   const day = new Date(date.getTime());
@@ -7,7 +16,7 @@ export function localReviewDay(date: Date, daysAhead = 0) {
 }
 
 export function nextReviewLevel(level: number, correct: boolean) {
-  return correct ? Math.min(level + 1, reviewIntervals.length - 1) : 0;
+  return correct ? Math.min(level + 1, reviewIntervals.length - 1) : Math.max(level - 1, 0);
 }
 
 export function dueDateForLevel(now: Date, level: number) {

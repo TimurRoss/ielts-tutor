@@ -1,16 +1,12 @@
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BottomNavigation } from '../src/home';
-import { isWrittenAnswerCorrect } from '../src/review';
+import { defaultVocabularyReviewSettings, isWrittenAnswerCorrect, type VocabularyReviewSettings } from '../src/review';
 import { Action, colors, Loading, Message, styles } from '../src/ui';
-import { completeQuickVocabularyReview, listDueVocabularyCards, listQuickVocabularyCards, recordQuickVocabularyMistake, recordVocabularyReview, type VocabularyCard, type VocabularyMistake } from '../src/vocabulary-db';
-
-type ReviewMode = 'flip' | 'written';
-type Direction = 'term-first' | 'meaning-first' | 'mixed';
-type AnswerMode = 'strict' | 'lenient';
+import { getVocabularyReviewSettings, listDueVocabularyCards, listQuickVocabularyCards, recordQuickVocabularyReview, recordVocabularyReview, saveVocabularyReviewSettings, type VocabularyCard, type VocabularyMistake } from '../src/vocabulary-db';
 
 function Choice<T extends string>({ value, options, onChange }: {
   value: T;
@@ -28,15 +24,18 @@ function Choice<T extends string>({ value, options, onChange }: {
 
 export default function Review() {
   const router = useRouter();
+  const { start } = useLocalSearchParams<{ start?: string }>();
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
   const [queue, setQueue] = useState<VocabularyCard[] | null>(null);
   const [quickReview, setQuickReview] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const [mode, setMode] = useState<ReviewMode>('flip');
-  const [direction, setDirection] = useState<Direction>('term-first');
-  const [answerMode, setAnswerMode] = useState<AnswerMode>('lenient');
+  const [savedSettings, setSavedSettings] = useState<VocabularyReviewSettings | null>(null);
+  const [draftSettings, setDraftSettings] = useState<VocabularyReviewSettings>(defaultVocabularyReviewSettings);
+  const [settingsError, setSettingsError] = useState(false);
+  const [settingsSaving, setSettingsSaving] = useState(false);
+  const { mode, direction, answerMode } = draftSettings;
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [started, setStarted] = useState(false);
   const [index, setIndex] = useState(0);
@@ -48,10 +47,13 @@ export default function Review() {
   const [saving, setSaving] = useState(false);
   const savingRef = useRef(false);
   const sessionId = useRef('');
+  const autoStarted = useRef(false);
+  const settingsSavingRef = useRef(false);
 
   useFocusEffect(useCallback(() => {
     let active = true;
     setQueue(null);
+    setSavedSettings(null);
     setQuickReview(false);
     setLoadError(false);
     setStarted(false);
@@ -68,8 +70,11 @@ export default function Review() {
       if (due.length) return { cards: due, quick: false };
       return { cards: await listQuickVocabularyCards(db, now), quick: true };
     };
-    loadQueue().then(({ cards, quick }) => {
+    Promise.all([loadQueue(), getVocabularyReviewSettings(db)]).then(([{ cards, quick }, settings]) => {
       if (!active) return;
+      setSavedSettings(settings);
+      setDraftSettings(settings);
+      setSettingsError(false);
       setQuickReview(quick && cards.length > 0);
       setQueue(cards);
     }, () => {
@@ -77,6 +82,31 @@ export default function Review() {
     });
     return () => { active = false; };
   }, [db, attempt]));
+
+  useEffect(() => {
+    if (start === '1' && queue?.length && savedSettings && !autoStarted.current) {
+      autoStarted.current = true;
+      sessionId.current = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      setStarted(true);
+    }
+  }, [start, queue, savedSettings]);
+
+  async function saveSettings() {
+    if (settingsSavingRef.current) return;
+    settingsSavingRef.current = true;
+    setSettingsSaving(true);
+    setSettingsError(false);
+    try {
+      await saveVocabularyReviewSettings(db, draftSettings);
+      setSavedSettings(draftSettings);
+      setSettingsOpen(false);
+    } catch {
+      setSettingsError(true);
+    } finally {
+      settingsSavingRef.current = false;
+      setSettingsSaving(false);
+    }
+  }
 
   const card = queue?.[index];
   const meaningFirst = mode === 'written' || direction === 'meaning-first' || (direction === 'mixed' && index % 2 === 1);
@@ -96,8 +126,7 @@ export default function Review() {
         correction: meaningFirst ? card.term : card.definition,
       };
       if (quickReview) {
-        if (mistake) await recordQuickVocabularyMistake(db, mistake);
-        if (finishing) await completeQuickVocabularyReview(db, queue.map(item => item.id));
+        await recordQuickVocabularyReview(db, card.id, correct, new Date(), finishing ? queue.map(item => item.id) : undefined, mistake);
       } else {
         await recordVocabularyReview(db, card.id, correct, new Date(), finishing ? queue.map(item => item.id) : undefined, mistake);
       }
@@ -126,9 +155,13 @@ export default function Review() {
         <Text accessibilityRole="header" style={local.heading}>Review Words</Text>
         {queue && <Text style={local.caption}>{quickReview ? '0 words due' : `${queue.length} ${queue.length === 1 ? 'word' : 'words'} due`}</Text>}
       </View>
-      {queue && queue.length > 0 && <Pressable accessibilityRole="button" accessibilityLabel="Review settings"
+      {savedSettings && <Pressable accessibilityRole="button" accessibilityLabel="Review settings" disabled={settingsSaving}
         accessibilityState={{ expanded: settingsOpen }} style={local.roundButton}
-        onPress={() => setSettingsOpen(value => !value)}>
+        onPress={() => {
+          setDraftSettings(savedSettings);
+          setSettingsError(false);
+          setSettingsOpen(value => !value);
+        }}>
         <Text style={local.headerIcon}>⚙</Text>
       </Pressable>}
     </View>
@@ -138,25 +171,27 @@ export default function Review() {
         {quickReview && <Message>Nothing is due. Complete a quick review of learned cards to count today's review.</Message>}
         {settingsOpen && <View style={styles.panel}>
           <Text style={styles.section}>Review mode</Text>
-          <Choice value={mode} onChange={setMode} options={[
+          <Choice value={mode} onChange={value => setDraftSettings(current => ({ ...current, mode: value }))} options={[
             { value: 'flip', label: 'Flashcards' }, { value: 'written', label: 'Written' },
           ]} />
           {mode === 'flip' ? <>
             <Text style={styles.label}>Card direction</Text>
-            <Choice value={direction} onChange={setDirection} options={[
+            <Choice value={direction} onChange={value => setDraftSettings(current => ({ ...current, direction: value }))} options={[
               { value: 'term-first', label: 'Term first' },
               { value: 'meaning-first', label: 'Meaning first' },
               { value: 'mixed', label: 'Mixed' },
             ]} />
           </> : <>
             <Text style={styles.label}>Answer checking</Text>
-            <Choice value={answerMode} onChange={setAnswerMode} options={[
+            <Choice value={answerMode} onChange={value => setDraftSettings(current => ({ ...current, answerMode: value }))} options={[
               { value: 'strict', label: 'Strict' }, { value: 'lenient', label: 'Lenient' },
             ]} />
             <Text style={styles.body}>{answerMode === 'strict'
               ? 'Match the spelling, capitalization and punctuation.'
               : 'Capitalization and final punctuation are flexible. Longer single words can have one typo.'}</Text>
           </>}
+          {settingsError && <Message error>Could not save your settings. Please try again.</Message>}
+          <Action label="Save" disabled={settingsSaving} onPress={() => void saveSettings()} />
         </View>}
       </View> : undefined}
       ListEmptyComponent={loadError ? <>
@@ -170,6 +205,10 @@ export default function Review() {
     />
     {!!queue?.length && <View style={local.footer}>
       <Action label={`${quickReview ? 'Start quick review' : 'Start review'} · ${queue.length} ${queue.length === 1 ? 'word' : 'words'}`} onPress={() => {
+        if (settingsSavingRef.current || !savedSettings) return;
+        autoStarted.current = true;
+        setDraftSettings(savedSettings);
+        setSettingsOpen(false);
         sessionId.current = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
         setStarted(true);
       }} />
@@ -200,7 +239,13 @@ export default function Review() {
           <Text style={local.prompt}>{meaningFirst ? card.definition : card.term}</Text>
           {revealed ? <View style={local.answerPanel}>
             <Text style={local.caption}>{meaningFirst ? 'Term' : 'Meaning'}</Text>
-            <Text style={local.answer}>{meaningFirst ? card.term : card.definition}</Text>
+            <Text style={[local.answer, mode === 'written' && grade === false && local.correctAnswer]}>{meaningFirst ? card.term : card.definition}</Text>
+            {mode === 'written' && grade === false && <>
+              <Text style={local.submittedAnswer}>{answer}</Text>
+              <Pressable accessibilityRole="button" disabled={saving} onPress={() => void saveReview(true)} style={local.override}>
+                <Text style={local.overrideText}>I got it right</Text>
+              </Pressable>
+            </>}
           </View> : <Text style={local.caption}>{meaningFirst ? 'Recall the term' : 'Recall the meaning'}</Text>}
         </View>
         {mode === 'written' && !revealed && <TextInput accessibilityLabel="Your answer" placeholder="Enter the term"
@@ -220,7 +265,7 @@ export default function Review() {
             <Text style={local.caption}>{stat.label}</Text>
           </View>)}
         </View>
-        <Message>{quickReview ? 'Review complete for today. Your scheduled dates stayed the same.' : 'Missed cards return tomorrow.'}</Message>
+        <Message>{quickReview ? 'Review complete for today. Missed cards may return sooner.' : 'Missed cards return at a shorter interval.'}</Message>
       </>}
     </ScrollView>
     <View style={local.footer}>
@@ -228,10 +273,9 @@ export default function Review() {
         grade === null ? <Action label="Check answer" disabled={!answer.trim()} onPress={checkAnswer} /> :
           <Action label="Continue" disabled={saving} onPress={() => void saveReview(grade)} />
       ) : revealed ? <>
-        {!quickReview && <Text style={[local.caption, local.center]}>Missed cards come back sooner</Text>}
         <View style={local.choices}>
-          <View style={local.action}><Action label="Missed it" secondary disabled={saving} onPress={() => void saveReview(false)} /></View>
-          <View style={local.action}><Action label="Got it" disabled={saving} onPress={() => void saveReview(true)} /></View>
+          <View style={local.action}><Action label="I got it wrong" secondary disabled={saving} onPress={() => void saveReview(false)} /></View>
+          <View style={local.action}><Action label="I remembered" disabled={saving} onPress={() => void saveReview(true)} /></View>
         </View>
       </> : <Action label="Reveal answer" onPress={() => setRevealed(true)} />}
     </View>
@@ -270,6 +314,10 @@ const local = StyleSheet.create({
   prompt: { ...font, color: colors.text, fontSize: 28, fontWeight: '700', textAlign: 'center' },
   answerPanel: { alignSelf: 'stretch', backgroundColor: colors.background, borderRadius: 14, padding: 12, gap: 5 },
   answer: { ...font, color: colors.text, fontSize: 18, fontWeight: '500' },
+  correctAnswer: { color: '#16835A' },
+  submittedAnswer: { ...font, color: '#000000', fontSize: 18 },
+  override: { alignSelf: 'flex-start', paddingVertical: 6 },
+  overrideText: { ...font, color: colors.blueText, fontSize: 13, fontWeight: '600' },
   resultTitle: { ...font, color: colors.text, fontSize: 24, fontWeight: '700', textAlign: 'center' },
   stats: { flexDirection: 'row', gap: 8 },
   stat: { flex: 1, alignItems: 'center', padding: 8, gap: 2 },
