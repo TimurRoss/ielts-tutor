@@ -14,6 +14,7 @@ export type GrammarTopicStatus = {
   hardDone: boolean;
   reviewDueOn: string | null;
   reviewDifficulty: Difficulty | null;
+  testResult: { percent: number; passed: boolean } | null;
   available: boolean;
 };
 
@@ -114,6 +115,7 @@ export async function listGrammarSyllabus(db: SQLiteDatabase): Promise<GrammarTo
   const rows = await db.getAllAsync<{
     id: string; mediumDone: number | null; hardDone: number | null;
     reviewDueOn: string | null; reviewDifficulty: Difficulty | null;
+    testPercent: number | null; testPassed: number | null;
   }>(`
     WITH lesson_progress AS (
       SELECT topic_id,
@@ -123,21 +125,33 @@ export async function listGrammarSyllabus(db: SQLiteDatabase): Promise<GrammarTo
       GROUP BY topic_id
     )
     SELECT syllabus.topic_id AS id, progress.medium_done AS mediumDone, progress.hard_done AS hardDone,
-      follow_ups.due_on AS reviewDueOn, follow_ups.difficulty AS reviewDifficulty
+      follow_ups.due_on AS reviewDueOn, follow_ups.difficulty AS reviewDifficulty,
+      (SELECT SUM(correct) * 100 / COUNT(*) FROM grammar_answers
+        WHERE session_sequence = result.sequence AND topic_id = syllabus.topic_id) AS testPercent,
+      (result.mastered = 1 OR result.pass_mark = 0) AS testPassed
     FROM grammar_syllabus AS syllabus
     LEFT JOIN lesson_progress AS progress ON progress.topic_id = syllabus.topic_id
     LEFT JOIN grammar_follow_ups AS follow_ups ON follow_ups.topic_id = syllabus.topic_id
+    LEFT JOIN grammar_sessions AS result ON result.sequence = (
+      SELECT attempt.sequence FROM grammar_sessions AS attempt
+      WHERE attempt.topic_id = syllabus.topic_id AND attempt.kind = 'lesson' AND EXISTS (
+        SELECT 1 FROM grammar_answers AS answer
+        WHERE answer.session_sequence = attempt.sequence AND answer.topic_id = attempt.topic_id
+      )
+      ORDER BY (attempt.mastered = 1 OR COALESCE(attempt.pass_mark, -1) = 0) DESC, attempt.sequence DESC LIMIT 1
+    )
     ORDER BY syllabus.position, syllabus.topic_id
   `);
   let foundUpcoming = false;
-  return rows.flatMap(row => {
+  return rows.flatMap(({ testPercent, testPassed, ...row }) => {
     const lesson = getGrammarLesson(row.id);
     if (!lesson) return [];
     const completed = !!row.mediumDone || !!row.hardDone;
     const available = completed || !foundUpcoming;
     if (!completed) foundUpcoming = true;
     return [{ ...row, title: lesson.title, summary: lesson.summary, available,
-      mediumDone: !!row.mediumDone, hardDone: !!row.hardDone }];
+      mediumDone: !!row.mediumDone, hardDone: !!row.hardDone,
+      testResult: testPercent === null ? null : { percent: testPercent, passed: !!testPassed } }];
   });
 }
 

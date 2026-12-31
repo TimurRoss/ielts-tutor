@@ -52,14 +52,18 @@ export function GrammarCatalog({ search }: { search: string }) {
   function topicRow(topic: GrammarTopicStatus, index: number, done: boolean) {
     const next = topic.id === nextTopic?.id;
     const selected = topic.id === selectedId;
-    const badge = done ? 'COMPLETED' : next ? 'NEXT' : 'LOCKED';
+    const result = topic.testResult;
+    const status = done ? 'completed' : next ? 'next' : 'locked';
+    const scoreLabel = result ? `, test ${result.passed ? 'passed' : 'not passed'}, ${result.percent}%` : '';
     return <View style={local.topicBlock} key={topic.id}>
       <View style={[local.row, done && local.completed, selected && local.selected, editing && !done && local.editRow]}>
-        <Pressable accessibilityRole="button" accessibilityLabel={`${topic.title}, ${badge.toLowerCase()}`} accessibilityState={{ expanded: selected, disabled: editing }}
+        <Pressable accessibilityRole="button" accessibilityLabel={`${topic.title}, ${status}${scoreLabel}`} accessibilityState={{ expanded: selected, disabled: editing }}
           style={local.topicAction} disabled={editing} onPress={() => setSelectedId(selected ? undefined : topic.id)}>
           <View style={[local.tile, done && local.completedTile]}><Text style={[local.tileText, done && local.white]}>{done ? '✓' : index + 1}</Text></View>
           <Text style={[local.topicName, done && local.completedText]}>{topic.title}</Text>
-          {!editing && (badge ? <Text style={[local.badge, done && local.completedBadge, !topic.available && local.lockedBadge]}>{badge}</Text> : <Text style={local.chevron}>›</Text>)}
+          {!editing && result && <Text style={[local.scoreBadge, result.passed ? local.passedBadge : local.failedBadge]}>
+            {`${result.percent}%`}
+          </Text>}
         </Pressable>
         {editing && !done && <View style={local.actions}>
           <Pressable accessibilityRole="button" accessibilityLabel={`Move ${topic.title} up`} disabled={busy || index === 0}
@@ -125,8 +129,9 @@ const local = StyleSheet.create({
   tile: { width: 26, height: 26, borderRadius: 9, backgroundColor: colors.blueLight, alignItems: 'center', justifyContent: 'center' },
   tileText: { ...font, color: colors.blueText, fontSize: 12, fontWeight: '700' }, completedTile: { backgroundColor: '#08795B' }, white: { color: colors.surface },
   topicName: { ...font, color: colors.text, fontSize: 14, flexShrink: 1, flexGrow: 1 }, completedText: { color: '#086447' },
-  badge: { ...font, color: colors.surface, fontWeight: '700', fontSize: 9, backgroundColor: colors.blue, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 5 },
-  completedBadge: { backgroundColor: '#08795B' }, lockedBadge: { backgroundColor: colors.muted }, chevron: { color: colors.muted, fontSize: 18 },
+  scoreBadge: { ...font, color: colors.surface, textAlign: 'center', fontWeight: '700', fontSize: 11, fontVariant: ['tabular-nums'],
+    minWidth: 40, borderRadius: 7, paddingHorizontal: 6, paddingVertical: 5 },
+  passedBadge: { backgroundColor: '#08795B' }, failedBadge: { backgroundColor: colors.error },
   actions: { flexDirection: 'row', gap: 4 }, move: { width: 39, height: 44, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.blueLight, borderRadius: 10 },
   disabled: { opacity: 0.4 },
 });
