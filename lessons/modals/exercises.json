@@ -1,0 +1,305 @@
+{
+  "medium": [
+    {
+      "id": "modals-m1",
+      "prompt": "Which question politely asks for permission using could?",
+      "options": [
+        "I could use your desk.",
+        "Could I use your desk?",
+        "Do I could use your desk?"
+      ],
+      "answer": "Could I use your desk?",
+      "explanation": "Could goes before the subject in a polite permission question."
+    },
+    {
+      "id": "modals-m2",
+      "prompt": "Complete using can: You ___ borrow my dictionary.",
+      "cue": "can",
+      "answer": "can",
+      "explanation": "Can gives permission and takes the base verb borrow."
+    },
+    {
+      "id": "modals-m3",
+      "prompt": "Visitors are required to sign in. Which sentence expresses the requirement?",
+      "options": [
+        "Visitors do not have to sign in.",
+        "Visitors have to sign in.",
+        "Visitors can sign in."
+      ],
+      "answer": "Visitors have to sign in.",
+      "explanation": "Have to expresses a requirement when signing in is necessary."
+    },
+    {
+      "id": "modals-m4",
+      "prompt": "Complete with the present form of have to: She ___ show her pass every morning.",
+      "cue": "have to",
+      "answer": "has to",
+      "explanation": "She takes has to before the base verb."
+    },
+    {
+      "id": "modals-m5",
+      "prompt": "The notice bans food here. Which sentence matches it?",
+      "options": [
+        "You do not have to eat here.",
+        "You must not eat here.",
+        "You can eat here."
+      ],
+      "answer": "You must not eat here.",
+      "explanation": "Must not expresses a ban."
+    },
+    {
+      "id": "modals-m6",
+      "prompt": "A calculator is provided. Which sentence means bringing one is optional?",
+      "options": [
+        "You must not bring a calculator.",
+        "You do not have to bring a calculator.",
+        "You have to bring a calculator."
+      ],
+      "answer": "You do not have to bring a calculator.",
+      "explanation": "Do not have to removes the obligation."
+    },
+    {
+      "id": "modals-m7",
+      "prompt": "Complete with must and the base form of remember: I ___ to lock the door.",
+      "cue": "must / remember",
+      "answer": "must remember",
+      "explanation": "Must is followed by the base verb without to."
+    },
+    {
+      "id": "modals-m8",
+      "prompt": "The manager is speaking behind the closed door. Which sentence gives a strong deduction about her location?",
+      "options": [
+        "She must to be in the office.",
+        "She must be in the office.",
+        "She must is in the office."
+      ],
+      "answer": "She must be in the office.",
+      "explanation": "Her voice behind the door supports a strong deduction with must be."
+    },
+    {
+      "id": "modals-m9",
+      "prompt": "The room is empty and the staff have several places to go. Which sentence offers one possible explanation?",
+      "options": [
+        "They must to be at lunch.",
+        "They might be at lunch.",
+        "They might are at lunch."
+      ],
+      "answer": "They might be at lunch.",
+      "explanation": "Might plus the base verb expresses a possibility."
+    },
+    {
+      "id": "modals-m10",
+      "prompt": "A security record shows that Omar is in another city right now. Which sentence expresses a strong negative deduction?",
+      "options": [
+        "He does not have to be here.",
+        "He cannot be here.",
+        "He must be here."
+      ],
+      "answer": "He cannot be here.",
+      "explanation": "Cannot be expresses a conclusion ruled out by the evidence."
+    },
+    {
+      "id": "modals-m11",
+      "prompt": "Complete with the negative form of have to: The class is free, so you ___ pay.",
+      "cue": "have to",
+      "answer": "do not have to",
+      "explanation": "Do not have to means payment is unnecessary.",
+      "alternatives": [
+        "don't have to"
+      ]
+    },
+    {
+      "id": "modals-m12",
+      "prompt": "Which sentence gives permission using can?",
+      "options": [
+        "Can you to leave after the break?",
+        "You can leave after the break.",
+        "You can to leave after the break."
+      ],
+      "answer": "You can leave after the break.",
+      "explanation": "Can takes a base verb without to."
+    },
+    {
+      "id": "modals-m13",
+      "prompt": "Complete with the negative form of have to: He ___ attend the optional meeting.",
+      "cue": "have to",
+      "answer": "does not have to",
+      "explanation": "With he, use does not have to for lack of obligation.",
+      "alternatives": [
+        "doesn't have to"
+      ]
+    },
+    {
+      "id": "modals-m14",
+      "prompt": "The library rules require silence. Which sentence uses must correctly?",
+      "options": [
+        "You must to speak quietly.",
+        "You must speak quietly.",
+        "You must speaking quietly."
+      ],
+      "answer": "You must speak quietly.",
+      "explanation": "Must takes the base form speak."
+    },
+    {
+      "id": "modals-m15",
+      "prompt": "The bus is late and traffic is heavy, but the cause is unknown. Which sentence expresses a possibility?",
+      "options": [
+        "The bus could to be stuck in traffic.",
+        "The bus could be stuck in traffic.",
+        "The bus could is stuck in traffic."
+      ],
+      "answer": "The bus could be stuck in traffic.",
+      "explanation": "Could be presents one possible explanation."
+    }
+  ],
+  "hard": [
+    {
+      "id": "modals-h1",
+      "prompt": "A wet umbrella is by the door. Which sentence gives a possible past explanation?",
+      "options": [
+        "Someone might has come in from the rain.",
+        "Someone might have come in from the rain.",
+        "Someone might have came in from the rain."
+      ],
+      "answer": "Someone might have come in from the rain.",
+      "explanation": "Might have plus the past participle expresses a possible earlier event."
+    },
+    {
+      "id": "modals-h2",
+      "prompt": "Complete with must have and the past participle of leave: Her coat is gone and the office is empty. She ___.",
+      "cue": "must have / leave",
+      "answer": "must have left",
+      "explanation": "Must have left gives a strong deduction about an earlier departure."
+    },
+    {
+      "id": "modals-h3",
+      "prompt": "The file was created before Ana joined the team. Which sentence rules out her creating it?",
+      "options": [
+        "Ana does not have to create it.",
+        "Ana cannot have created it.",
+        "Ana must have created it."
+      ],
+      "answer": "Ana cannot have created it.",
+      "explanation": "Cannot have plus a participle rules out a past action."
+    },
+    {
+      "id": "modals-h4",
+      "prompt": "Complete with might have and the past participle of take: The key is missing. Ben ___.",
+      "cue": "might have / take",
+      "answer": "might have taken",
+      "explanation": "Might have taken describes a possible past action."
+    },
+    {
+      "id": "modals-h5",
+      "prompt": "I watched Jo submit the form yesterday. Which sentence reports the observed fact?",
+      "options": [
+        "Jo must have submitted the form yesterday.",
+        "Jo submitted the form yesterday.",
+        "Jo might have submitted the form yesterday."
+      ],
+      "answer": "Jo submitted the form yesterday.",
+      "explanation": "The past simple reports the observed event directly."
+    },
+    {
+      "id": "modals-h6",
+      "prompt": "The lights are off now. Which sentence makes a strong deduction about an earlier action?",
+      "options": [
+        "Someone must turn them off now.",
+        "Someone must have turned them off.",
+        "Someone might be turning them off now."
+      ],
+      "answer": "Someone must have turned them off.",
+      "explanation": "Must have turned locates the inferred action in the past."
+    },
+    {
+      "id": "modals-h7",
+      "prompt": "Complete with cannot have and the past participle of be: The camera shows Leo elsewhere at that moment. He ___ there.",
+      "cue": "cannot have / be",
+      "answer": "cannot have been",
+      "explanation": "Cannot have been rules out the past location.",
+      "alternatives": [
+        "can't have been"
+      ]
+    },
+    {
+      "id": "modals-h8",
+      "prompt": "The door is open now. Which sentence describes a possible earlier action?",
+      "options": [
+        "Mia may has opened it.",
+        "Mia may have opened it.",
+        "Mia may have open it."
+      ],
+      "answer": "Mia may have opened it.",
+      "explanation": "May have requires the past participle opened."
+    },
+    {
+      "id": "modals-h9",
+      "prompt": "Complete with could have and the past participle of forget: He missed the appointment. He ___ the time.",
+      "cue": "could have / forget",
+      "answer": "could have forgotten",
+      "explanation": "Could have forgotten presents a possible explanation."
+    },
+    {
+      "id": "modals-h10",
+      "prompt": "A receipt confirms the purchase on Monday. Which sentence makes a strong inference about the past using must?",
+      "options": [
+        "They must have buy it on Monday.",
+        "They must have bought it on Monday.",
+        "They must to have bought it on Monday."
+      ],
+      "answer": "They must have bought it on Monday.",
+      "explanation": "Must have takes the past participle bought."
+    },
+    {
+      "id": "modals-h11",
+      "prompt": "The lights are on and I hear people talking inside. Which sentence makes a strong deduction about now?",
+      "options": [
+        "Someone must have been inside yesterday.",
+        "Someone must be inside.",
+        "Someone does not have to be inside."
+      ],
+      "answer": "Someone must be inside.",
+      "explanation": "Must be describes a strong present deduction."
+    },
+    {
+      "id": "modals-h12",
+      "prompt": "Complete with may have and the past participle of send: The message is missing. Kim ___ it to the wrong address.",
+      "cue": "may have / send",
+      "answer": "may have sent",
+      "explanation": "May have sent expresses uncertainty about a past action."
+    },
+    {
+      "id": "modals-h13",
+      "prompt": "The meeting ended before Eva arrived. Which sentence expresses a strong negative deduction using cannot have?",
+      "options": [
+        "Eva cannot attend the meeting now.",
+        "Eva cannot have attended the meeting.",
+        "Eva must have attended the meeting."
+      ],
+      "answer": "Eva cannot have attended the meeting.",
+      "explanation": "Cannot have attended rules out attendance at the earlier meeting."
+    },
+    {
+      "id": "modals-h14",
+      "prompt": "The rules forbid sharing passwords. Which sentence describes the ban?",
+      "options": [
+        "You do not have to share passwords.",
+        "You must not share passwords.",
+        "You might not share passwords."
+      ],
+      "answer": "You must not share passwords.",
+      "explanation": "Must not expresses prohibition."
+    },
+    {
+      "id": "modals-h15",
+      "prompt": "The tickets were free, but buying one was optional. Which sentence matches that choice?",
+      "options": [
+        "We were forbidden to buy a ticket.",
+        "We did not have to buy a ticket.",
+        "We had to buy a ticket."
+      ],
+      "answer": "We did not have to buy a ticket.",
+      "explanation": "Did not have to describes a lack of past obligation."
+    }
+  ]
+}

@@ -64,6 +64,26 @@ export const grammarLessons: GrammarLesson[] = [
     reviewExercises: require('../lessons/future-forms/review-exercises.json'),
     translations: require('../lessons/future-forms/translation-exercises.json'),
   },
+  {
+    id: 'modals',
+    title: 'Modals',
+    summary: 'Talk about rules, permission, and what the evidence suggests.',
+    markdown: require('../lessons/modals/lesson.md'),
+    images: {},
+    exercises: require('../lessons/modals/exercises.json'),
+    reviewExercises: require('../lessons/modals/review-exercises.json'),
+    translations: require('../lessons/modals/translation-exercises.json'),
+  },
+  {
+    id: 'passives',
+    title: 'Passives',
+    summary: 'Describe actions and processes with the focus on what happens.',
+    markdown: require('../lessons/passives/lesson.md'),
+    images: {},
+    exercises: require('../lessons/passives/exercises.json'),
+    reviewExercises: require('../lessons/passives/review-exercises.json'),
+    translations: require('../lessons/passives/translation-exercises.json'),
+  },
 ];
 
 export function getGrammarLesson(topicId: string) {

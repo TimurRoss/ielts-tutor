@@ -1,0 +1,126 @@
+{
+  "medium": [
+    {
+      "id": "modals-rm1",
+      "prompt": "Ask a tutor politely for permission using could.",
+      "options": [
+        "I could sit here.",
+        "Could I sit here?",
+        "Could I to sit here?"
+      ],
+      "answer": "Could I sit here?",
+      "explanation": "Could comes before I and takes the base verb sit."
+    },
+    {
+      "id": "modals-rm2",
+      "prompt": "Complete using have to: The students ___ bring their own laptops under the course rules.",
+      "cue": "have to",
+      "answer": "have to",
+      "explanation": "The plural subject takes have to for the requirement."
+    },
+    {
+      "id": "modals-rm3",
+      "prompt": "The sign says parking is forbidden. Which sentence matches?",
+      "options": [
+        "You need not park here.",
+        "You must not park here.",
+        "You can park here."
+      ],
+      "answer": "You must not park here.",
+      "explanation": "Must not expresses a ban."
+    },
+    {
+      "id": "modals-rm4",
+      "prompt": "Attendance is optional. Which sentence matches?",
+      "options": [
+        "You must not attend.",
+        "You do not have to attend.",
+        "You have to attend."
+      ],
+      "answer": "You do not have to attend.",
+      "explanation": "Do not have to leaves the decision open."
+    },
+    {
+      "id": "modals-rm5",
+      "prompt": "The shop is dark, but it might be closed or the lights might be off. Choose a possible explanation.",
+      "options": [
+        "It might to be closed.",
+        "It might be closed.",
+        "It might is closed."
+      ],
+      "answer": "It might be closed.",
+      "explanation": "Might takes the base form be."
+    },
+    {
+      "id": "modals-rm6",
+      "prompt": "The live video shows that the dog is outside. Which deduction rules out its being in the kitchen now?",
+      "options": [
+        "It does not have to be in the kitchen.",
+        "It cannot be in the kitchen.",
+        "It must be in the kitchen."
+      ],
+      "answer": "It cannot be in the kitchen.",
+      "explanation": "Cannot be expresses a strong negative deduction."
+    }
+  ],
+  "hard": [
+    {
+      "id": "modals-rh1",
+      "prompt": "Complete with must have and the past participle of write: The note is in her handwriting. She ___ it.",
+      "cue": "must have / write",
+      "answer": "must have written",
+      "explanation": "The handwriting supports a strong deduction about the past."
+    },
+    {
+      "id": "modals-rh2",
+      "prompt": "The room is warm, but the heating or sunlight could explain it. Choose a possible past cause.",
+      "options": [
+        "The sun might has warmed it.",
+        "The sun might have warmed it.",
+        "The sun might have warm it."
+      ],
+      "answer": "The sun might have warmed it.",
+      "explanation": "Might have warmed presents a possible earlier cause."
+    },
+    {
+      "id": "modals-rh3",
+      "prompt": "The shop opened after he left town. Which sentence rules out his visiting it before he left?",
+      "options": [
+        "He must have visited it before leaving.",
+        "He cannot have visited it before leaving.",
+        "He does not have to visit it."
+      ],
+      "answer": "He cannot have visited it before leaving.",
+      "explanation": "Cannot have rules out a past event using the timeline."
+    },
+    {
+      "id": "modals-rh4",
+      "prompt": "You saw the train arrive at noon. Which sentence reports the fact directly?",
+      "options": [
+        "The train must have arrived at noon.",
+        "The train arrived at noon.",
+        "The train may have arrived at noon."
+      ],
+      "answer": "The train arrived at noon.",
+      "explanation": "The past simple reports what you observed."
+    },
+    {
+      "id": "modals-rh5",
+      "prompt": "Complete with could have and the past participle of fall: The glass is broken. It ___.",
+      "cue": "could have / fall",
+      "answer": "could have fallen",
+      "explanation": "Could have fallen gives a possible past explanation."
+    },
+    {
+      "id": "modals-rh6",
+      "prompt": "The report is on the printer and its print log confirms a job just now. Which sentence makes a strong deduction?",
+      "options": [
+        "Someone must print it tomorrow.",
+        "Someone must have printed it.",
+        "Someone must have print it."
+      ],
+      "answer": "Someone must have printed it.",
+      "explanation": "Must have printed draws a strong conclusion about the earlier action."
+    }
+  ]
+}

@@ -1,0 +1,206 @@
+{
+  "medium": [
+    {
+      "id": "modals-tm1",
+      "source": "Можно мне взять твою ручку?",
+      "targetGrammar": "Can for permission",
+      "hint": "Ask to borrow something.",
+      "references": [
+        "Can I borrow your pen?",
+        "Can I take your pen?"
+      ]
+    },
+    {
+      "id": "modals-tm2",
+      "source": "Можно мне вежливо попросить вас повторить вопрос?",
+      "targetGrammar": "Could for a polite request",
+      "hint": "Use a polite question with could.",
+      "references": [
+        "Could I politely ask you to repeat the question?",
+        "Could I ask you to repeat the question, please?"
+      ]
+    },
+    {
+      "id": "modals-tm3",
+      "source": "Посетители должны показать пропуск на входе.",
+      "targetGrammar": "Have to for obligation",
+      "hint": "The entrance has a requirement.",
+      "references": [
+        "Visitors have to show their passes at the entrance.",
+        "Visitors have to show a pass at the entrance."
+      ]
+    },
+    {
+      "id": "modals-tm4",
+      "source": "Мне нужно не забыть отправить письмо сегодня.",
+      "targetGrammar": "Must for personal necessity",
+      "hint": "Use a strong reminder to yourself.",
+      "references": [
+        "I must remember to send the letter today.",
+        "I must not forget to send the letter today."
+      ]
+    },
+    {
+      "id": "modals-tm5",
+      "source": "Она должна приходить вовремя каждый день.",
+      "targetGrammar": "Has to for obligation",
+      "hint": "The subject is singular.",
+      "references": [
+        "She has to arrive on time every day.",
+        "She has to come on time every day."
+      ]
+    },
+    {
+      "id": "modals-tm6",
+      "source": "Во время экзамена нельзя разговаривать.",
+      "targetGrammar": "Must not for prohibition",
+      "hint": "Talking is forbidden during the exam.",
+      "references": [
+        "You must not talk during the exam.",
+        "You mustn't talk during the examination."
+      ]
+    },
+    {
+      "id": "modals-tm7",
+      "source": "Тебе не нужно приносить воду, мы её предоставим.",
+      "targetGrammar": "Do not have to for no obligation",
+      "hint": "Bringing water is optional.",
+      "references": [
+        "You don't have to bring water; we will provide it.",
+        "You do not have to bring water because we will provide it."
+      ]
+    },
+    {
+      "id": "modals-tm8",
+      "source": "Ему не нужно приходить на необязательную встречу.",
+      "targetGrammar": "Does not have to for no obligation",
+      "hint": "Use the singular negative form.",
+      "references": [
+        "He doesn't have to come to the optional meeting.",
+        "He does not have to attend the optional meeting."
+      ]
+    },
+    {
+      "id": "modals-tm9",
+      "source": "В комнате слышны голоса. Там наверняка кто-то есть.",
+      "targetGrammar": "Must for present deduction",
+      "hint": "The voices provide strong evidence.",
+      "references": [
+        "I can hear voices in the room. Someone must be there.",
+        "There are voices coming from the room. Someone must be in there."
+      ]
+    },
+    {
+      "id": "modals-tm10",
+      "source": "Она, возможно, сейчас в библиотеке.",
+      "targetGrammar": "Might for present possibility",
+      "hint": "The location is uncertain.",
+      "references": [
+        "She might be in the library now.",
+        "She may be at the library now."
+      ]
+    }
+  ],
+  "hard": [
+    {
+      "id": "modals-th1",
+      "source": "На полу мокрые следы. Кто-то, должно быть, вошёл с улицы.",
+      "targetGrammar": "Must have for past deduction",
+      "hint": "Infer an earlier action from the wet marks.",
+      "references": [
+        "There are wet footprints on the floor. Someone must have come in from outside.",
+        "There are wet footprints on the floor. Someone must have entered from outside."
+      ]
+    },
+    {
+      "id": "modals-th2",
+      "source": "Возможно, он забыл ключи дома.",
+      "targetGrammar": "Might have for past possibility",
+      "hint": "The earlier event is uncertain.",
+      "references": [
+        "He might have left his keys at home.",
+        "He may have forgotten his keys at home."
+      ]
+    },
+    {
+      "id": "modals-th3",
+      "source": "Она не могла видеть письмо вчера, потому что была без доступа к почте.",
+      "targetGrammar": "Cannot have for negative past deduction",
+      "hint": "The lack of email access rules out seeing the email.",
+      "references": [
+        "She can't have seen the email yesterday because she had no access to her email.",
+        "She cannot have seen the email yesterday because she had no access to her email."
+      ]
+    },
+    {
+      "id": "modals-th4",
+      "source": "Возможно, поезд опоздал из-за снега.",
+      "targetGrammar": "May have for past possibility",
+      "hint": "The cause of the delay is uncertain.",
+      "references": [
+        "The train may have been late because of the snow.",
+        "The train might have been delayed by the snow."
+      ]
+    },
+    {
+      "id": "modals-th5",
+      "source": "На столе лежит свежий хлеб. Кто-то, должно быть, купил его утром.",
+      "targetGrammar": "Must have for past deduction",
+      "hint": "Use the past participle of buy.",
+      "references": [
+        "There is fresh bread on the table. Someone must have bought it this morning.",
+        "There is fresh bread on the table. Someone must have bought it in the morning."
+      ]
+    },
+    {
+      "id": "modals-th6",
+      "source": "Я видел, как она закрыла окно вчера.",
+      "targetGrammar": "Past simple for an observed fact",
+      "hint": "The speaker directly observed the action.",
+      "references": [
+        "I saw her close the window yesterday.",
+        "I saw her shut the window yesterday."
+      ]
+    },
+    {
+      "id": "modals-th7",
+      "source": "Возможно, они отправили сообщение на другой адрес.",
+      "targetGrammar": "Could have for past possibility",
+      "hint": "Use could have to suggest one possible explanation.",
+      "references": [
+        "They could have sent the message to a different address.",
+        "They could have sent the message to another address."
+      ]
+    },
+    {
+      "id": "modals-th8",
+      "source": "Он не мог быть там в тот момент, потому что был в другом городе.",
+      "targetGrammar": "Cannot have been for negative past deduction",
+      "hint": "The other city rules out his presence.",
+      "references": [
+        "He can't have been there at that moment because he was in another city.",
+        "He cannot have been there at that moment because he was in another city."
+      ]
+    },
+    {
+      "id": "modals-th9",
+      "source": "Вчера нам не нужно было покупать билеты, потому что они были бесплатными.",
+      "targetGrammar": "Did not have to for past lack of obligation",
+      "hint": "Use the past negative of have to.",
+      "references": [
+        "We didn't have to buy tickets yesterday because they were free.",
+        "We did not have to buy tickets yesterday because they were free."
+      ]
+    },
+    {
+      "id": "modals-th10",
+      "source": "Окно открыто. Кто-то, должно быть, открыл его раньше.",
+      "targetGrammar": "Must have for past deduction",
+      "hint": "The open window supports a strong inference about an earlier action.",
+      "references": [
+        "The window is open. Someone must have opened it earlier.",
+        "The window is open. Someone must have opened it before."
+      ]
+    }
+  ]
+}

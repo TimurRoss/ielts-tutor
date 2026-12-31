@@ -23,3 +23,10 @@
 | --- | --- |
 | Past Narrative and Habits | IDP IELTS on [past continuous and past simple](https://ielts.idp.com/nepal/about/news-and-articles/article-past-continuous-past-simple), [past habits](https://ielts.idp.com/nepal/about/news-and-articles/article-past-habits-used-to-would-past-simple), and the [past perfect](https://ielts.idp.com/mauritius/about/news-and-articles/article-past-perfect). |
 | Future Forms | IDP IELTS on [will, going to, and the present continuous](https://ielts.idp.com/nepal/about/news-and-articles/article-future-forms-will-be-going-present-continuous) and the [future continuous and future perfect](https://ielts.idp.com/nepal/about/news-and-articles/article-future-continuous-future-perfect). |
+
+## Modals and passives
+
+| Topic | Evidence used for scope |
+| --- | --- |
+| Modals | IDP IELTS on [permission and obligation](https://ielts.idp.com/nepal/about/news-and-articles/article-modals-permission-obligation), [present deductions](https://ielts.idp.com/nepal/about/news-and-articles/article-modals-deductions-about-present), and [past deductions](https://ielts.idp.com/nepal/about/news-and-articles/article-modals-deductions-about-past). |
+| Passives | IDP IELTS on [passives](https://ielts.idp.com/nepal/about/news-and-articles/article-passives) and [advanced passives](https://ielts.idp.com/nepal/about/news-and-articles/article-advanced-passives-review). |

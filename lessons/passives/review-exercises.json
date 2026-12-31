@@ -1,0 +1,18 @@
+{
+  "medium": [
+    {"id":"passives-rm1","prompt":"Complete the present simple passive: The parcels ___ labelled every day.","answer":"are","explanation":"Parcels is plural and every day signals a regular action, so use are labelled."},
+    {"id":"passives-rm2","prompt":"Choose the past simple passive.","options":["The gate was locked at nine.","The gate were locked at nine.","The gate was lock at nine."],"answer":"The gate was locked at nine.","explanation":"The singular gate takes was and the participle locked for the past action."},
+    {"id":"passives-rm3","prompt":"Complete the future passive: The new seats will ___ installed in July.","answer":"be","explanation":"Will takes be before the participle installed."},
+    {"id":"passives-rm4","prompt":"The identity of the builder matters. Choose the sentence that includes it.","options":["The hall was built by local volunteers.","The hall was built in June."],"answer":"The hall was built by local volunteers.","explanation":"By introduces the people who built the hall."},
+    {"id":"passives-rm5","prompt":"Complete with the past participle of take: The measurements were ___ at noon.","answer":"taken","explanation":"Take has the irregular participle taken after were."},
+    {"id":"passives-rm6","prompt":"Choose the passive process step.","options":["Next, the beans are dried.","Next, the beans dry by workers.","Next, the beans are dry by workers."],"answer":"Next, the beans are dried.","explanation":"A regular process can use are plus the participle dried."}
+  ],
+  "hard": [
+    {"id":"passives-rh1","prompt":"Complete the present perfect passive: The room ___ been cleaned, so we can use it now.","answer":"has","explanation":"The result matters now and room is singular, so use has been cleaned."},
+    {"id":"passives-rh2","prompt":"Choose the modal passive expressing obligation.","options":["The forms must be signed.","The forms must signed.","The forms must are signed."],"answer":"The forms must be signed.","explanation":"Must expresses obligation and takes be before signed."},
+    {"id":"passives-rh3","prompt":"Complete the reporting form: It is ___ that the site attracts many visitors. Use the participle of report.","answer":"reported","explanation":"It is reported that introduces a claim without naming the source."},
+    {"id":"passives-rh4","prompt":"Choose the form for a current belief about an earlier discovery.","options":["The site is believed to have existed for centuries.","The site is believed to has existed for centuries.","The site is believed to have exist for centuries."],"answer":"The site is believed to have existed for centuries.","explanation":"To have plus existed places the existence before the current belief."},
+    {"id":"passives-rh5","prompt":"Complete the present perfect passive: The figures ___ been updated, so the chart is ready.","answer":"have","explanation":"Figures is plural, so use have been plus updated for the present result."},
+    {"id":"passives-rh6","prompt":"Complete the modal passive: The dates may ___ changed later.","answer":"be","explanation":"May signals possibility and takes be plus the participle changed."}
+  ]
+}

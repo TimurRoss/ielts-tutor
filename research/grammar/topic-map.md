@@ -1,6 +1,6 @@
 # Proposed grammar research map
 
-Start with the three topics already in the app. Medium and Hard are app modes. The IDP CEFR labels indicate where to find source material. A B1–B2 extension can fit Hard, while an advanced C1 construction can become a later topic. All examples below are original research seeds.
+Medium and Hard are app modes. The IDP CEFR labels indicate where to find source material. A B1–B2 extension can fit Hard, while an advanced C1 construction can become a later topic. All examples below are original research seeds.
 
 | Topic | Medium core | Hard additions or later splits |
 | --- | --- | --- |
@@ -10,7 +10,8 @@ Start with the three topics already in the app. Medium and Hard are app modes. T
 | Past narrative and habits | Sequence past events and describe repeated past actions. | Use past perfect to clarify order, contrast used to and would, and distinguish repeated actions from states. |
 | Future forms | Predictions, intentions and arrangements. | Future continuous and future perfect in a dated plan. |
 | Modals | Permission, obligation and present deduction. | Past deductions and degrees of confidence. Distinguish conclusions from facts. |
-| Passives and reporting | Agent focus in passive sentences and basic reporting of statements and questions. | Advanced passives, reporting verb patterns and tense choices when facts still hold. Consider two separate topics. |
+| Passives | Shift focus to what receives the action. Use simple tense passives and include the agent where useful. | Perfect and modal passives, plus impersonal reporting passives. |
+| Reported speech | Report statements and questions with appropriate word order. | Reporting verb patterns and tense choices when facts still hold. |
 | Comparison and contrast | Make comparisons and join contrasting claims. | Modify degree and choose the construction that fits the following clause or noun phrase. |
 | Verb patterns and state | Choose common infinitive and -ing patterns and recognize stative meanings. | Meaning changes with verb patterns and contrasts between state and activity. |
 | Emphasis and cohesion | Supply the prerequisite clause structure and clear reference. | Clefts, negative inversion, ellipsis, and participle clauses. Research as separate units. |

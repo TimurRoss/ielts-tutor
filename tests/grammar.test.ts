@@ -6,6 +6,8 @@ const bundles: Record<Difficulty, GrammarExercise[]>[][] = [
   [require('../lessons/relative-clauses/exercises.json'), require('../lessons/relative-clauses/review-exercises.json')],
   [require('../lessons/past-narrative-and-habits/exercises.json'), require('../lessons/past-narrative-and-habits/review-exercises.json')],
   [require('../lessons/future-forms/exercises.json'), require('../lessons/future-forms/review-exercises.json')],
+  [require('../lessons/modals/exercises.json'), require('../lessons/modals/review-exercises.json')],
+  [require('../lessons/passives/exercises.json'), require('../lessons/passives/review-exercises.json')],
 ];
 
 const gap = {

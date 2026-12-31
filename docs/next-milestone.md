@@ -99,3 +99,5 @@
 
 - Add Past Narrative and Habits and Future Forms after Relative Clauses in the default syllabus. Append the new lessons to existing installs through the syllabus migration so saved order and completions carry forward.
 - Provide Medium and Hard theory, topic tests, follow-up questions for Grammar review, and standalone translation practice for both lessons. Use the [verified rules in the source list](../research/grammar/sources.md#past-narrative-and-future-forms) and original examples and exercises.
+
+- Add Modals and Passives after Future Forms. Cover rules, permission, and deductions in Modals. Cover simple, perfect, modal, and reporting passives in Passives, with examples for IELTS process descriptions. The sourced rules are listed in the [grammar references](../research/grammar/sources.md#modals-and-passives).
