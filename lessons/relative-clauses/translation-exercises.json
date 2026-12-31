@@ -2,41 +2,145 @@
   "medium": [
     {
       "id": "relative-tm1",
+      "hint": "The exam result identifies a particular group of students.",
       "source": "Студенты, которые сдали экзамен, получили сертификаты.",
       "targetGrammar": "Defining relative clause identifying people",
       "references": ["The students who passed the exam received certificates.", "The students that passed the exam got certificates."]
     },
     {
       "id": "relative-tm2",
+      "hint": "Show that the recommendations belong to the doctor.",
       "source": "Врач, чьи рекомендации нам помогли, работает в местной клинике.",
       "targetGrammar": "Defining relative clause with whose for possession",
       "references": ["The doctor whose recommendations helped us works at a local clinic.", "The doctor whose advice helped us works at a local clinic."]
     },
     {
       "id": "relative-tm3",
+      "hint": "The city is already identified by its name.",
       "source": "Лондон, который является столицей Великобритании, привлекает много туристов.",
       "targetGrammar": "Non-defining relative clause with which and commas",
       "references": ["London, which is the capital of the United Kingdom, attracts many tourists.", "London, which is the capital of the UK, attracts a lot of tourists."]
+    },
+    {
+      "id": "relative-tm4",
+      "hint": "Use the location to identify the library.",
+      "source": "Библиотека, где мы готовились к экзамену, открывается в девять.",
+      "targetGrammar": "Defining place clause with where",
+      "references": ["The library where we studied for the exam opens at nine.", "The library where we prepared for the exam opens at nine."]
+    },
+    {
+      "id": "relative-tm5",
+      "hint": "The course content identifies which course you mean.",
+      "source": "Курс, который включает практику речи, начинается в понедельник.",
+      "targetGrammar": "Defining relative clause with which or that for things",
+      "references": ["The course that includes speaking practice starts on Monday.", "The course which includes speaking practice begins on Monday."]
+    },
+    {
+      "id": "relative-tm6",
+      "hint": "The books belong to the teacher.",
+      "source": "Учитель, чьи книги стоят на верхней полке, ведёт уроки истории.",
+      "targetGrammar": "Defining relative clause with whose for possession",
+      "references": ["The teacher whose books are on the top shelf teaches history.", "The teacher whose books are on the highest shelf teaches history."]
+    },
+    {
+      "id": "relative-tm7",
+      "hint": "The name already tells the reader which person you mean.",
+      "source": "Нина, которая преподаёт экономику, выступит на встрече.",
+      "targetGrammar": "Non-defining relative clause with who and commas",
+      "references": ["Nina, who teaches economics, will speak at the meeting.", "Nina, who teaches economics, is going to speak at the meeting."]
+    },
+    {
+      "id": "relative-tm8",
+      "hint": "Keep the relative word as the subject of the clause.",
+      "source": "Люди, которые пользуются автобусами, хотят более частого сообщения.",
+      "targetGrammar": "Defining relative clause with who or that as subject",
+      "references": ["People who use buses want more frequent services.", "People that take buses want more frequent service."]
+    },
+    {
+      "id": "relative-tm9",
+      "hint": "The relative word represents the object of reading.",
+      "source": "Статья, которую мы прочитали на уроке, объясняет причины роста цен.",
+      "targetGrammar": "Defining relative clause with which or that as object",
+      "references": ["The article that we read in class explains the reasons for rising prices.", "The article which we read in class explains why prices are rising."]
+    },
+    {
+      "id": "relative-tm10",
+      "hint": "The museum is named, so set the extra detail apart.",
+      "source": "Музей науки, который находится рядом со станцией, закрывается в шесть.",
+      "targetGrammar": "Non-defining relative clause with which and commas",
+      "references": ["The Science Museum, which is near the station, closes at six.", "The Science Museum, which is close to the station, closes at six."]
     }
   ],
   "hard": [
     {
       "id": "relative-th1",
+      "hint": "The team performed the action inside the relative clause.",
       "source": "Мы обсудили отчёт, который команда подготовила для заседания.",
       "targetGrammar": "Omitting the object relative word in a defining clause",
       "references": ["We discussed the report the team prepared for the meeting.", "We discussed the report the team had prepared for the meeting."]
     },
     {
       "id": "relative-th2",
+      "hint": "The centre is already named, and the clause gives its location in the story.",
       "source": "Центр «Белл», где мы провели несколько интервью, открылся в 2018 году.",
       "targetGrammar": "Non-defining place clause with where",
       "references": ["The Bell Centre, where we conducted several interviews, opened in 2018.", "The Bell Center, where we held several interviews, opened in 2018."]
     },
     {
       "id": "relative-th3",
+      "hint": "For formal writing, place the preposition before the person word.",
       "source": "Профессор, с которым мы переписывались по электронной почте, согласился проверить наш отчёт.",
       "targetGrammar": "Prepositions with whom in a formal relative clause",
       "references": ["The professor with whom we corresponded by email agreed to review our report.", "The professor with whom we exchanged emails agreed to check our report."]
+    },
+    {
+      "id": "relative-th4",
+      "hint": "The word after the noun can be left out because the clause has its own subject.",
+      "source": "Опрос, который мы провели в мае, показал рост спроса на велосипеды.",
+      "targetGrammar": "Omitting the object relative word in a defining clause",
+      "references": ["The survey we conducted in May showed an increase in demand for bicycles.", "The survey we carried out in May showed rising demand for bikes."]
+    },
+    {
+      "id": "relative-th5",
+      "hint": "Even an object relative word stays in a clause set off by commas.",
+      "source": "Наш годовой отчёт, который команда завершила в июне, содержит новые данные о занятости.",
+      "targetGrammar": "Retaining which as object in a non-defining clause",
+      "references": ["Our annual report, which the team completed in June, contains new employment data.", "Our annual report, which the team finished in June, contains new data on employment."]
+    },
+    {
+      "id": "relative-th6",
+      "hint": "Use a formal preposition followed by the relative word for a thing.",
+      "source": "Метод, с помощью которого мы измерили спрос, был достаточно простым.",
+      "targetGrammar": "Prepositions with which in a formal relative clause",
+      "references": ["The method by which we measured demand was fairly simple.", "The method by which we measured demand was quite simple."]
+    },
+    {
+      "id": "relative-th7",
+      "hint": "The clause identifies a time period rather than a place.",
+      "source": "Мы помним лето, когда библиотека работала по сокращённому графику.",
+      "targetGrammar": "Defining time clause with when",
+      "references": ["We remember the summer when the library operated on reduced hours.", "We remember the summer when the library had reduced opening hours."]
+    },
+    {
+      "id": "relative-th8",
+      "hint": "The survey belongs to the researcher who designed it.",
+      "source": "Доктор Ли, чей опрос охватил пятьсот жителей, представил результаты в пятницу.",
+      "targetGrammar": "Non-defining clause with whose for possession",
+      "references": ["Dr Lee, whose survey covered five hundred residents, presented the results on Friday.", "Dr Lee, whose survey included five hundred residents, presented the findings on Friday."]
+    },
+    {
+      "id": "relative-th9",
+      "hint": "The researchers are the object of a formal preposition phrase.",
+      "source": "Исследователи, с которыми мы работали, опубликовали результаты в июле.",
+      "targetGrammar": "Prepositions with whom in a formal relative clause",
+      "references": ["The researchers with whom we worked published the results in July.", "The researchers with whom we collaborated published the findings in July."]
+    },
+    {
+      "id": "relative-th10",
+      "hint": "Keep the subject relative word, then omit the object relative word.",
+      "source": "Исследователь, который возглавил проект, проверил отчёт, который мы подготовили в мае.",
+      "targetGrammar": "Combining a subject relative clause with object omission",
+      "references": ["The researcher who led the project checked the report we prepared in May.", "The researcher that led the project reviewed the report we had prepared in May."]
     }
   ]
 }

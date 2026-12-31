@@ -13,11 +13,18 @@ test('navigates calendar months and Monday weeks across a year boundary', () => 
 
 test('counts legacy review days without inventing card counts and ignores out-of-period activity', () => {
   const rows = new Map([
-    ['2026-12-30', { day: '2026-12-30', grammar: 0, cards: 0, reviewLogged: 1 }],
-    ['2027-01-01', { day: '2027-01-01', grammar: 2, cards: 14, reviewLogged: 1 }],
-    ['2027-01-04', { day: '2027-01-04', grammar: 1, cards: 30, reviewLogged: 1 }],
+    ['2026-12-30', { day: '2026-12-30', grammar: 0, masteredLessons: 0, cards: 0, reviewLogged: 1, translations: 0, translatedQuestions: 0 }],
+    ['2027-01-01', { day: '2027-01-01', grammar: 2, masteredLessons: 1, cards: 14, reviewLogged: 1, translations: 2, translatedQuestions: 16 }],
+    ['2027-01-04', { day: '2027-01-04', grammar: 1, masteredLessons: 1, cards: 30, reviewLogged: 1, translations: 1, translatedQuestions: 8 }],
   ]);
   expect(summarizeStudyPeriod(rows, getStudyPeriod(newYear, 'week', 0).dates))
-    .toEqual({ activeDays: 2, grammar: 2, cards: 14, hasUnknownCardCounts: true });
+    .toEqual({ activeDays: 2, grammar: 2, cards: 14, translations: 2, translatedQuestions: 16, hasUnknownCardCounts: true });
   expect([undefined, ...rows.values()].map(activityLevel)).toEqual([0, 1, 3, 4]);
+});
+
+test('counts translation-only days as active', () => {
+  const activity = { day: '2027-01-01', grammar: 0, masteredLessons: 0, cards: 0, reviewLogged: 0, translations: 1, translatedQuestions: 8 };
+  expect(activityLevel(activity)).toBe(1);
+  expect(summarizeStudyPeriod(new Map([[activity.day, activity]]), [newYear]))
+    .toMatchObject({ activeDays: 1, translations: 1, translatedQuestions: 8 });
 });

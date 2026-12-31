@@ -241,7 +241,7 @@ function GrammarSession({ topicId, difficulty, kind }: { topicId: string; diffic
               onPress={openTranslationPractice} />}
         </> : translation ? <GrammarTranslationQuestion key={translation.id} topic={session.lesson.title}
           level={difficulty} question={translation} index={index} total={questions.length}
-          scored={{ saving, saveError }} onContinue={assessment => void continueQuestion(earnsTranslationPoint(assessment), translation.id)} />
+          scored saving={saving} saveError={saveError} onContinue={assessment => void continueQuestion(earnsTranslationPoint(assessment), translation.id)} />
           : question ? <>
           {phase === 'recap' && <Text style={styles.body}>Refresh a point from a completed lesson.</Text>}
           <View style={styles.panel}>

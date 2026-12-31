@@ -152,10 +152,11 @@ export default function Home({ dueCount, grammarTitle, study, onGrammar, onLibra
           </View>)}
         </View>
         <View style={styles.dailyGoals}>
-          <Text style={styles.dailyStatus}>Grammar {study.grammarCount} / {study.targets.grammar}</Text>
+          <Text style={styles.dailyStatus}>Passed lessons {study.grammarCount} / {study.targets.grammar}</Text>
           <Text style={styles.dailyStatus}>Cards reviewed {study.reviewedCount} / {study.targets.cards}</Text>
+          <Text style={styles.dailyStatus}>Translation practices {study.translationCount} / {study.targets.translations}</Text>
         </View>
-        {study.grammarDone && study.reviewDone && <Text style={[styles.dailyStatus, styles.dailyComplete]}>Daily goal complete</Text>}
+        {study.grammarDone && study.reviewDone && study.translationDone && <Text style={[styles.dailyStatus, styles.dailyComplete]}>Daily goal complete</Text>}
       </Pressable>
 
       <View style={styles.reviewSection}>

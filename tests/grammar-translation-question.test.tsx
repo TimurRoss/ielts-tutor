@@ -10,7 +10,7 @@ afterEach(() => jest.restoreAllMocks());
 
 test('a scored translation stops on an Arena failure and keeps the answer for retry', async () => {
   const assessment = {
-    meaning: 'met', grammar: 'met', english: 'natural',
+    meaning: 'met', grammar: 'met', english: 'natural', vocabulary: 'natural',
     feedback: 'This describes a continuing situation.', correction: 'We have lived here since 2021.',
   };
   const fetcher = jest.spyOn(globalThis, 'fetch')
@@ -20,7 +20,7 @@ test('a scored translation stops on an Arena failure and keeps the answer for re
   const answer = 'We have been living here since 2021.';
   await render(<GrammarTranslationQuestion topic="Present Perfect vs Past Simple" level="medium"
     question={{ id: 'tense-tm2', source: 'Example source', targetGrammar: 'Present perfect', references: [assessment.correction] }}
-    index={3} total={15} scored={{ saving: false, saveError: false }} onContinue={onContinue} />);
+    index={3} total={15} scored onContinue={onContinue} />);
   await fireEvent.changeText(screen.getByLabelText('Your English translation'), answer);
   await fireEvent.press(screen.getByRole('button', { name: 'Check translation' }));
   expect(await screen.findByText('Arena is temporarily unavailable. Try again.')).toBeTruthy();
@@ -39,4 +39,16 @@ test('a scored translation stops on an Arena failure and keeps the answer for re
     expect(body.model).toBe('chosen-model');
     expect(JSON.parse(body.messages[1].content).learnerTranslation).toBe(answer);
   }
+});
+
+test('shows only the enabled pre-answer clue during standalone practice', async () => {
+  const question = { id: 'tense-tm2', source: 'Example source', targetGrammar: 'Present perfect',
+    hint: 'The situation continues today.', references: ['We have lived here since 2021.'] };
+  const props = { topic: 'Present Perfect vs Past Simple', level: 'medium' as const, question, index: 0, total: 5, onContinue: jest.fn() };
+  const view = await render(<GrammarTranslationQuestion {...props} practiceHints={{ showHint: false, showTarget: false }} />);
+  expect(screen.queryByText(/Target grammar:/u)).toBeNull();
+  expect(screen.queryByText(/Hint:/u)).toBeNull();
+  await view.rerender(<GrammarTranslationQuestion {...props} practiceHints={{ showHint: true, showTarget: false }} />);
+  expect(screen.queryByText(/Target grammar:/u)).toBeNull();
+  expect(screen.getByText('Hint: The situation continues today.')).toBeTruthy();
 });

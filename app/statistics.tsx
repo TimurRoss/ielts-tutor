@@ -19,6 +19,10 @@ function grammarCount(count: number) {
   return `${count} grammar ${count === 1 ? 'session' : 'sessions'}`;
 }
 
+function translationCount(count: number) {
+  return `${count} translation ${count === 1 ? 'practice' : 'practices'}`;
+}
+
 export default function Statistics() {
   const db = useSQLiteContext();
   const now = useStudyClock();
@@ -46,6 +50,8 @@ export default function Statistics() {
   const metrics = [
     { label: 'Active days', value: totals.activeDays, previous: previousTotals.activeDays },
     { label: 'Grammar sessions', value: totals.grammar, previous: previousTotals.grammar },
+    { label: 'Translation practices', value: totals.translations, previous: previousTotals.translations },
+    { label: 'Questions translated', value: totals.translatedQuestions, previous: previousTotals.translatedQuestions },
     { label: 'Cards reviewed', value: totals.cards, previous: previousTotals.cards },
   ];
 
@@ -82,7 +88,7 @@ export default function Statistics() {
           const cardLabel = day?.reviewLogged && !day.cards ? 'card count unavailable' : `${cardCount(day?.cards ?? 0)} reviewed`;
           return <Pressable key={index} accessibilityRole="button" disabled={future}
             accessibilityState={{ selected: isSelected, disabled: future }}
-            accessibilityLabel={`${fullDate.format(date)}, ${future ? 'upcoming' : `${grammarCount(day?.grammar ?? 0)}, ${cardLabel}`}`}
+            accessibilityLabel={`${fullDate.format(date)}, ${future ? 'upcoming' : `${grammarCount(day?.grammar ?? 0)}, ${translationCount(day?.translations ?? 0)}, ${day?.translatedQuestions ?? 0} questions translated, ${cardLabel}`}`}
             onPress={() => setSelectedKey(key)} style={local.slot}>
             <View style={[local.tile, { backgroundColor: future ? 'transparent' : heatColors[level] }, isSelected && local.tileSelected]}>
               <Text style={[local.tileText, level >= 3 && local.tileLight, future && local.tileFuture]}>{date.getDate()}</Text>
@@ -100,6 +106,7 @@ export default function Statistics() {
         <Text style={local.caption}>{`${grammarCount(selectedActivity?.grammar ?? 0)} · ${
           selectedActivity?.reviewLogged && !selectedActivity.cards ? 'Card count unavailable' : `${cardCount(selectedActivity?.cards ?? 0)} reviewed`
         }`}</Text>
+        <Text style={local.caption}>{`${translationCount(selectedActivity?.translations ?? 0)} · ${selectedActivity?.translatedQuestions ?? 0} questions translated`}</Text>
       </View>}
     </View>
     <Text accessibilityRole="header" style={local.section}>Study totals</Text>

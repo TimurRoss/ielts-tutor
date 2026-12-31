@@ -19,7 +19,7 @@ export function getStudyPeriod(now: Date, period: StudyPeriod, offset: number) {
 
 export function activityLevel(activity?: DailyStudyActivity) {
   if (!activity) return 0;
-  const total = activity.grammar + activity.cards;
+  const total = activity.grammar + activity.cards + activity.translations;
   if (total >= 30) return 4;
   if (total >= 15) return 3;
   if (total >= 5) return 2;
@@ -27,13 +27,15 @@ export function activityLevel(activity?: DailyStudyActivity) {
 }
 
 export function summarizeStudyPeriod(activity: Map<string, DailyStudyActivity>, dates: Date[]) {
-  const totals = { activeDays: 0, grammar: 0, cards: 0, hasUnknownCardCounts: false };
+  const totals = { activeDays: 0, grammar: 0, cards: 0, translations: 0, translatedQuestions: 0, hasUnknownCardCounts: false };
   for (const date of dates) {
     const day = activity.get(localReviewDay(date));
     if (!day) continue;
     if (activityLevel(day)) totals.activeDays += 1;
     totals.grammar += day.grammar;
     totals.cards += day.cards;
+    totals.translations += day.translations;
+    totals.translatedQuestions += day.translatedQuestions;
     if (day.reviewLogged && !day.cards) totals.hasUnknownCardCounts = true;
   }
   return totals;

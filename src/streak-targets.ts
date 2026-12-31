@@ -1,7 +1,7 @@
-export type StreakTargets = { grammar: number; cards: number };
+export type StreakTargets = { grammar: number; cards: number; translations: number };
 export type ScheduledStreakTargets = StreakTargets & { effectiveOn: string };
 
-export const defaultStreakTargets: StreakTargets = { grammar: 1, cards: 1 };
+export const defaultStreakTargets: StreakTargets = { grammar: 1, cards: 1, translations: 1 };
 
 export function parseStreakTarget(value: string) {
   const text = value.trim();
@@ -11,7 +11,7 @@ export function parseStreakTarget(value: string) {
 }
 
 export function sameStreakTargets(first: StreakTargets, second: StreakTargets) {
-  return first.grammar === second.grammar && first.cards === second.cards;
+  return first.grammar === second.grammar && first.cards === second.cards && first.translations === second.translations;
 }
 
 export function activeStreakTargets(history: ScheduledStreakTargets[], day: string) {

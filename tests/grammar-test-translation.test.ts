@@ -27,7 +27,7 @@ test('each pilot uses one registered translation in place of one existing questi
 });
 
 test('credit depends on meaning and the target grammar, and permits minor English issues', () => {
-  const result: TranslationResult = { meaning: 'met', grammar: 'met', english: 'minor issues', feedback: '', correction: '' };
+  const result: TranslationResult = { meaning: 'met', grammar: 'met', english: 'minor issues', vocabulary: 'natural', feedback: '', correction: '' };
   expect(earnsTranslationPoint(result)).toBe(true);
   expect(earnsTranslationPoint({ ...result, meaning: 'partial' })).toBe(false);
   expect(earnsTranslationPoint({ ...result, grammar: 'missed' })).toBe(false);

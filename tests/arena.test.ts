@@ -1,7 +1,7 @@
 import { askArenaExplanation, assessTranslation, defaultArenaModel, parseTranslationResult } from '../src/arena';
 
 const assessment = {
-  meaning: 'met', grammar: 'met', english: 'minor issues',
+  meaning: 'met', grammar: 'met', english: 'minor issues', vocabulary: 'natural',
   feedback: 'The tense is correct. Add a period.', correction: 'We have lived here since 2021.',
 };
 const settings = { key: 'test-key', model: defaultArenaModel };
@@ -13,6 +13,7 @@ test('accepts separate criterion results and preserves credit for the target gra
 });
 
 test.each(['not JSON', '{}', JSON.stringify({ ...assessment, grammar: 'close' }),
+  JSON.stringify({ ...assessment, vocabulary: 'strong' }), JSON.stringify({ ...assessment, vocabulary: undefined }),
   JSON.stringify({ ...assessment, correction: '' })])('rejects an invalid assessment', text => {
   expect(() => parseTranslationResult(text)).toThrow('invalid assessment');
 });

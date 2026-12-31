@@ -1,14 +1,28 @@
-import { deriveStudyProgress, type StudyDay } from '../src/study-progress';
+import { deriveStudyProgress, studyDayForActivity, type StudyDay } from '../src/study-progress';
+import { defaultStreakTargets } from '../src/streak-targets';
 
-const both = (day: string): StudyDay => ({ day, grammar: true, review: true });
+const both = (day: string): StudyDay => ({ day, grammar: true, review: true, translation: true });
 const tuesday = new Date(2026, 11, 29, 21, 30);
 
 test('requires both activities on the same local day', () => {
   const progress = deriveStudyProgress([
-    { day: '2026-12-28', grammar: false, review: true },
-    { day: '2026-12-29', grammar: true, review: false },
+    { day: '2026-12-28', grammar: false, review: true, translation: true },
+    { day: '2026-12-29', grammar: true, review: false, translation: true },
   ], tuesday);
   expect(progress).toMatchObject({ streak: 0, weeklyTotal: 0, grammarDone: true, reviewDone: false });
+});
+
+test('preserves historical goals and requires passed lessons, reviews and translations from migration day', () => {
+  const activity = { day: '2026-12-28', grammar: 2, masteredLessons: 0, cards: 0, reviewLogged: 1, translations: 0 };
+  const startOn = '2026-12-29';
+  expect(studyDayForActivity(activity, defaultStreakTargets, startOn))
+    .toEqual({ day: activity.day, grammar: true, review: true, translation: true });
+  const today = { ...activity, day: startOn };
+  expect(studyDayForActivity(today, defaultStreakTargets, startOn))
+    .toEqual({ day: startOn, grammar: false, review: false, translation: false });
+  const completed = { ...today, masteredLessons: 1, cards: 1, translations: 1 };
+  expect(studyDayForActivity(completed, defaultStreakTargets, startOn)).toEqual(both(startOn));
+  expect(deriveStudyProgress([{ ...both(startOn), translation: false }], tuesday).streak).toBe(0);
 });
 
 test('preserves yesterday’s streak while today is open and extends it when today is complete', () => {

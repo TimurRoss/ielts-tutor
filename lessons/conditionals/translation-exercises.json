@@ -4,19 +4,71 @@
       "id": "conditionals-tm1",
       "source": "Если температура в библиотеке слишком высокая, компьютеры перегреваются.",
       "targetGrammar": "Zero conditional for a general result",
+      "hint": "Describe what generally happens when the room gets too hot.",
       "references": ["If the temperature in the library is too high, the computers overheat.", "The computers overheat if the temperature in the library is too high."]
     },
     {
       "id": "conditionals-tm2",
       "source": "Если завтра пойдёт дождь, мы проведём встречу в помещении.",
       "targetGrammar": "First conditional for a realistic future possibility",
+      "hint": "Use a present form after if even with tomorrow.",
       "references": ["If it rains tomorrow, we will hold the meeting indoors.", "We'll have the meeting inside if it rains tomorrow."]
     },
     {
       "id": "conditionals-tm3",
       "source": "Если бы у меня было больше свободного времени, я бы чаще читал по-английски.",
       "targetGrammar": "Second conditional for an imagined present situation",
+      "hint": "Free time is limited now. Express the imagined habit with would.",
       "references": ["If I had more free time, I would read in English more often.", "I'd read in English more often if I had more spare time."]
+    },
+    {
+      "id": "conditionals-tm4",
+      "source": "Если студенты сдают работы поздно, преподаватель отмечает опоздание.",
+      "targetGrammar": "Zero conditional for a routine",
+      "hint": "Both actions describe a regular procedure. Use present simple forms.",
+      "references": ["If students submit their work late, the teacher records the delay.", "The teacher notes the late submission if students hand in their work late."]
+    },
+    {
+      "id": "conditionals-tm5",
+      "source": "Если мы закончим отчёт сегодня, мы отправим его клиенту завтра.",
+      "targetGrammar": "First conditional for a future plan",
+      "hint": "The finishing is still possible today. Keep the two time markers.",
+      "references": ["If we finish the report today, we will send it to the client tomorrow.", "We'll send the report to the client tomorrow if we finish it today."]
+    },
+    {
+      "id": "conditionals-tm6",
+      "source": "Если ты будешь заниматься регулярно, ты сможешь лучше понимать новости на английском.",
+      "targetGrammar": "First conditional for a possible improvement",
+      "hint": "Use will be able to to express future ability.",
+      "references": ["If you practise regularly, you will be able to understand the news in English better.", "You'll be able to understand English-language news better if you practice regularly."]
+    },
+    {
+      "id": "conditionals-tm7",
+      "source": "Если бы рядом с домом была станция метро, я бы ездил на работу на метро.",
+      "targetGrammar": "Second conditional for an imagined commute",
+      "hint": "Use there were or there was for the imagined station.",
+      "references": ["If there were a metro station near my home, I would take the metro to work.", "I'd travel to work by metro if there was a station near my home."]
+    },
+    {
+      "id": "conditionals-tm8",
+      "source": "Если растения не получают достаточно света, они растут медленнее.",
+      "targetGrammar": "Zero conditional for a general result",
+      "hint": "Use enough with light and a comparative adverb for growth.",
+      "references": ["If plants do not get enough light, they grow more slowly.", "Plants grow more slowly if they don't receive enough light."]
+    },
+    {
+      "id": "conditionals-tm9",
+      "source": "Если завтра будет солнечно, мы, возможно, пообедаем в парке.",
+      "targetGrammar": "First conditional with may or might",
+      "hint": "The lunch is a possibility. Use may or might in the result.",
+      "references": ["If it is sunny tomorrow, we might have lunch in the park.", "We may have lunch in the park if the weather is sunny tomorrow."]
+    },
+    {
+      "id": "conditionals-tm10",
+      "source": "Если бы я отвечал за курс, я бы добавил больше устной практики.",
+      "targetGrammar": "Second conditional for an imagined responsibility",
+      "hint": "Use were with I for a formal hypothetical condition.",
+      "references": ["If I were responsible for the course, I would add more speaking practice.", "I'd include more speaking practice if I were in charge of the course."]
     }
   ],
   "hard": [
@@ -24,19 +76,71 @@
       "id": "conditionals-th1",
       "source": "Если бы мы проверили расписание вчера, мы бы не пропустили поезд.",
       "targetGrammar": "Third conditional for an unreal past result",
+      "hint": "Both events are in the past. Use had and would have with participles.",
       "references": ["If we had checked the timetable yesterday, we wouldn't have missed the train.", "We would not have missed the train if we had checked the schedule yesterday."]
     },
     {
       "id": "conditionals-th2",
       "source": "Если бы город открыл новую библиотеку в прошлом году, у студентов сейчас было бы больше места для учёбы.",
       "targetGrammar": "Mixed conditional with a past condition and a present result",
+      "hint": "Contrast last year's opening with the space available now.",
       "references": ["If the city had opened a new library last year, students would have more space to study now.", "Students would have more room to study now if the city had opened a new library last year."]
     },
     {
       "id": "conditionals-th3",
       "source": "Если бы я был смелее по натуре, я бы на прошлой неделе принял приглашение выступить на конференции.",
       "targetGrammar": "Mixed conditional with a general present condition and a past result",
+      "hint": "A lasting trait explains a past decision. Use would have for the decision.",
       "references": ["If I were naturally braver, I would have accepted the invitation last week to speak at the conference.", "Last week, I would have accepted the invitation to speak at the conference if I were a more courageous person."]
+    },
+    {
+      "id": "conditionals-th4",
+      "source": "Если бы она отправила заявку в понедельник, она бы успела на вчерашнее собеседование.",
+      "targetGrammar": "Third conditional for an unreal past result",
+      "hint": "Use had sent for the earlier action and could have for possible attendance.",
+      "references": ["If she had sent the application on Monday, she could have made it to yesterday's interview.", "She could have attended yesterday's interview if she had sent the application on Monday."]
+    },
+    {
+      "id": "conditionals-th5",
+      "source": "Если бы мы забронировали номера заранее, мы бы сэкономили деньги в прошлом месяце.",
+      "targetGrammar": "Third conditional for an unreal past result",
+      "hint": "The saving did not happen last month. Use a perfect form in each clause.",
+      "references": ["If we had booked the rooms in advance, we would have saved money last month.", "We would have saved money last month if we had reserved the rooms in advance."]
+    },
+    {
+      "id": "conditionals-th6",
+      "source": "Если бы я лучше знал статистику, я бы понял этот график на вчерашней лекции.",
+      "targetGrammar": "Mixed conditional with a general present condition and a past result",
+      "hint": "Knowledge is a general ability. Use could have or would have for yesterday's outcome.",
+      "references": ["If I knew more about statistics, I would have understood this graph at yesterday's lecture.", "I could have understood this graph in yesterday's lecture if I had a better knowledge of statistics."]
+    },
+    {
+      "id": "conditionals-th7",
+      "source": "Если бы компания наняла больше сотрудников в июне, сейчас у нас было бы меньше работы.",
+      "targetGrammar": "Mixed conditional with a past condition and a present result",
+      "hint": "June is finished, but the workload is current. Use would have only if have means possess now.",
+      "references": ["If the company had hired more staff in June, we would have less work now.", "We would have a lighter workload now if the company had employed more people in June."]
+    },
+    {
+      "id": "conditionals-th8",
+      "source": "Если бы он внимательнее относился к деталям, он бы не допустил этой ошибки в понедельник.",
+      "targetGrammar": "Mixed conditional with a general present condition and a past result",
+      "hint": "Describe a lasting tendency with the past simple and the missed outcome with would have.",
+      "references": ["If he paid more attention to detail, he would not have made this mistake on Monday.", "He wouldn't have made this mistake on Monday if he were more attentive to detail."]
+    },
+    {
+      "id": "conditionals-th9",
+      "source": "Если бы университет расширил читальный зал летом, сейчас там было бы тише.",
+      "targetGrammar": "Mixed conditional with a past condition and a present result",
+      "hint": "Use had expanded for the summer action and would be for the current state.",
+      "references": ["If the university had expanded the reading room in summer, it would be quieter there now.", "It would be quieter in the reading room now if the university had enlarged it over the summer."]
+    },
+    {
+      "id": "conditionals-th10",
+      "source": "Если бы они знали адрес заранее, они бы, возможно, не опоздали на вчерашнюю встречу.",
+      "targetGrammar": "Third conditional with might have for a possible past result",
+      "hint": "Use might not have to leave the past outcome uncertain.",
+      "references": ["If they had known the address in advance, they might not have been late for yesterday's meeting.", "They might not have arrived late for yesterday's meeting if they had known the address beforehand."]
     }
   ]
 }

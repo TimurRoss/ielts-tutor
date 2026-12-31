@@ -4,19 +4,71 @@
       "id": "tense-tm1",
       "source": "Я посетил этот музей в прошлом году.",
       "targetGrammar": "Past simple with a finished time",
+      "hint": "The visit happened in a year that has ended.",
       "references": ["I visited this museum last year.", "I went to this museum last year."]
     },
     {
       "id": "tense-tm2",
       "source": "Мы живём здесь с 2021 года.",
       "targetGrammar": "Present perfect for a continuing situation",
+      "hint": "The year marks the starting point, and the situation continues.",
       "references": ["We have lived here since 2021.", "We've lived here since 2021.", "We have been living here since 2021."]
     },
     {
       "id": "tense-tm3",
       "source": "Я потерял свои записи и сейчас не могу их найти.",
       "targetGrammar": "Present perfect for a present result",
+      "hint": "The missing notes are a problem right now.",
       "references": ["I have lost my notes and I can't find them now.", "I've lost my notes and I can't find them now."]
+    },
+    {
+      "id": "tense-tm4",
+      "source": "Она отправила письмо вчера вечером.",
+      "targetGrammar": "Past simple with a finished time",
+      "hint": "Yesterday evening is a finished time.",
+      "references": ["She sent the letter yesterday evening.", "She sent the letter last night."]
+    },
+    {
+      "id": "tense-tm5",
+      "source": "Ты когда-нибудь ездил на поезде в горы?",
+      "targetGrammar": "Present perfect for life experience",
+      "hint": "The question asks about experience at any time in your life.",
+      "references": ["Have you ever travelled to the mountains by train?", "Have you ever taken a train to the mountains?"]
+    },
+    {
+      "id": "tense-tm6",
+      "source": "Этот магазин работает уже шесть лет и всё ещё открыт.",
+      "targetGrammar": "Present perfect for a continuing situation",
+      "hint": "Six years is a duration that continues to the present.",
+      "references": ["This shop has been open for six years and is still open.", "This store has been operating for six years and is still open."]
+    },
+    {
+      "id": "tense-tm7",
+      "source": "Мы не закончили отчёт в понедельник.",
+      "targetGrammar": "Past simple negative with a finished time",
+      "hint": "In a past negative, the main verb returns to its base form.",
+      "references": ["We did not finish the report on Monday.", "We didn't finish the report on Monday."]
+    },
+    {
+      "id": "tense-tm8",
+      "source": "Ты купил билеты вчера?",
+      "targetGrammar": "Past simple question with a finished time",
+      "hint": "Use the past auxiliary before the subject and the base form after it.",
+      "references": ["Did you buy the tickets yesterday?", "Did you purchase the tickets yesterday?"]
+    },
+    {
+      "id": "tense-tm9",
+      "source": "Мы ещё не получили ответ, поэтому пока ждём.",
+      "targetGrammar": "Present perfect for a present result",
+      "hint": "The answer is still missing; use the negative form with yet or still.",
+      "references": ["We haven't received a reply yet, so we're still waiting.", "We have not received an answer yet, so we are still waiting."]
+    },
+    {
+      "id": "tense-tm10",
+      "source": "Он работает в библиотеке с сентября.",
+      "targetGrammar": "Present perfect for a continuing situation",
+      "hint": "September is the starting point, not a duration.",
+      "references": ["He has worked at the library since September.", "He has been working in the library since September."]
     }
   ],
   "hard": [
@@ -24,19 +76,71 @@
       "id": "tense-th1",
       "source": "Я выступал на нескольких конференциях. На одной из них я представил свой проект в 2022 году.",
       "targetGrammar": "Present perfect for experience followed by past simple for a dated event",
+      "hint": "The first sentence introduces experience. The year fixes the second event in the past.",
       "references": ["I have spoken at several conferences. At one of them, I presented my project in 2022.", "I've spoken at several conferences. I presented my project at one of them in 2022."]
     },
     {
       "id": "tense-th2",
       "source": "Мы управляли кафе десять лет, прежде чем продали его в 2020 году.",
       "targetGrammar": "Past simple for a finished state and dated event",
+      "hint": "The sale ended the period of running the café.",
       "references": ["We ran the café for ten years before we sold it in 2020.", "We managed the café for ten years before selling it in 2020."]
     },
     {
       "id": "tense-th3",
       "source": "Сегодня ещё только среда, а наша группа уже завершила три этапа проекта на этой неделе.",
       "targetGrammar": "Present perfect for an unfinished time period",
+      "hint": "The speaker is still inside the week being described.",
       "references": ["It is only Wednesday, and our group has already completed three stages of the project this week.", "It is still Wednesday, and our group has already finished three stages of the project this week."]
+    },
+    {
+      "id": "tense-th4",
+      "source": "Я бывал в этом городе несколько раз. В последний раз я приехал туда в мае 2023 года.",
+      "targetGrammar": "Present perfect for experience followed by past simple for a dated event",
+      "hint": "Move from visits in general to the date of the last visit.",
+      "references": ["I have been to this city several times. I last went there in May 2023.", "I've visited this city several times. The last time I went there was in May 2023."]
+    },
+    {
+      "id": "tense-th5",
+      "source": "Она руководила отделом пять лет, прежде чем ушла в 2019 году.",
+      "targetGrammar": "Past simple for a finished state and dated event",
+      "hint": "Her departure closes the five-year period.",
+      "references": ["She managed the department for five years before she left in 2019.", "She ran the department for five years before leaving in 2019."]
+    },
+    {
+      "id": "tense-th6",
+      "source": "Исследователи работают над проектом с 2020 года и продолжают работу сегодня.",
+      "targetGrammar": "Present perfect for a continuing situation",
+      "hint": "The starting year is given, and the work continues today.",
+      "references": ["The researchers have worked on the project since 2020 and are still working on it today.", "The researchers have been working on the project since 2020 and continue to do so today."]
+    },
+    {
+      "id": "tense-th7",
+      "source": "Сейчас только вторник, а библиотека уже провела два мероприятия на этой неделе.",
+      "targetGrammar": "Present perfect for an unfinished time period",
+      "hint": "The week is still in progress, and two events have taken place so far.",
+      "references": ["It is only Tuesday, and the library has already held two events this week.", "It is just Tuesday, and the library has already run two events this week."]
+    },
+    {
+      "id": "tense-th8",
+      "source": "Ты когда-нибудь подавал заявку на стипендию? Когда ты подал её в последний раз?",
+      "targetGrammar": "Present perfect for experience followed by past simple for a past detail",
+      "hint": "Ask first about any experience, then about the time of the last application.",
+      "references": ["Have you ever applied for a scholarship? When did you last apply for one?", "Have you ever submitted a scholarship application? When did you submit one most recently?"]
+    },
+    {
+      "id": "tense-th9",
+      "source": "Они владеют домом десять лет и до сих пор живут в нём.",
+      "targetGrammar": "Present perfect for a continuing state",
+      "hint": "Ownership began ten years ago and continues now. Use a duration with for.",
+      "references": ["They have owned the house for ten years and still live in it.", "They've owned the house for ten years and they still live there."]
+    },
+    {
+      "id": "tense-th10",
+      "source": "Я уже прочитал несколько статей по этой теме. Одну из них я прочитал в прошлую пятницу.",
+      "targetGrammar": "Present perfect for experience followed by past simple for a dated event",
+      "hint": "The general reading experience leads into one event at a finished time.",
+      "references": ["I have already read several articles on this topic. I read one of them last Friday.", "I've already read several articles about this subject. I read one of them last Friday."]
     }
   ]
 }
