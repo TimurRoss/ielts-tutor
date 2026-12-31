@@ -21,5 +21,5 @@
 
 | Topic | Evidence used for scope |
 | --- | --- |
-| Past Narrative and Habits | IDP IELTS on [past continuous and past simple](https://ielts.idp.com/nepal/about/news-and-articles/article-past-continuous-past-simple), [past habits](https://ielts.idp.com/nepal/about/news-and-articles/article-past-habits-used-to-would-past-simple), and the [past perfect](https://ielts.idp.com/nepal/about/news-and-articles/article-past-perfect). |
+| Past Narrative and Habits | IDP IELTS on [past continuous and past simple](https://ielts.idp.com/nepal/about/news-and-articles/article-past-continuous-past-simple), [past habits](https://ielts.idp.com/nepal/about/news-and-articles/article-past-habits-used-to-would-past-simple), and the [past perfect](https://ielts.idp.com/mauritius/about/news-and-articles/article-past-perfect). |
 | Future Forms | IDP IELTS on [will, going to, and the present continuous](https://ielts.idp.com/nepal/about/news-and-articles/article-future-forms-will-be-going-present-continuous) and the [future continuous and future perfect](https://ielts.idp.com/nepal/about/news-and-articles/article-future-continuous-future-perfect). |
