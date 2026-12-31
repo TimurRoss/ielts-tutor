@@ -18,11 +18,12 @@ type Props = {
   onContinue: (result: TranslationResult, answer: string) => void;
   practiceHints?: TranslationPracticeHints;
   scored?: boolean;
+  review?: boolean;
   saving?: boolean;
   saveError?: boolean;
 };
 
-export function GrammarTranslationQuestion({ topic, level, question, index, total, onContinue, practiceHints, scored = false, saving = false, saveError = false }: Props) {
+export function GrammarTranslationQuestion({ topic, level, question, index, total, onContinue, practiceHints, scored = false, review = false, saving = false, saveError = false }: Props) {
   const router = useRouter();
   const [answer, setAnswer] = useState('');
   const grading = useArenaRequest<TranslationResult>();
@@ -30,7 +31,7 @@ export function GrammarTranslationQuestion({ topic, level, question, index, tota
   const points = assessment && scoreTranslation(assessment);
   const showTarget = !!scored || practiceHints?.showTarget;
   const lastQuestion = index + 1 === total;
-  const continueLabel = saving ? 'Saving…' : lastQuestion ? 'Finish session' : scored ? 'Continue' : 'Next translation';
+  const continueLabel = saving ? 'Saving…' : lastQuestion ? 'Finish session' : scored || review ? 'Continue' : 'Next translation';
 
   function checkTranslation() {
     if (!answer.trim() || grading.busy || assessment) return;
@@ -44,7 +45,7 @@ export function GrammarTranslationQuestion({ topic, level, question, index, tota
   return <>
     <View style={styles.panel}>
       <Text style={styles.label}>{topic} · {level === 'medium' ? 'Medium' : 'Hard'}</Text>
-      <Text style={styles.body}>{index + 1} of {total} · {scored ? 'AI-graded question' : 'Translation practice'}</Text>
+      <Text style={styles.body}>{index + 1} of {total} · {scored ? 'AI-graded question' : review ? 'Grammar review' : 'Translation practice'}</Text>
       <Text accessibilityRole="header" style={styles.section}>Translate into English</Text>
       <Text style={styles.label}>{question.source}</Text>
       {showTarget && <Text style={styles.body}>Target grammar: {question.targetGrammar}</Text>}

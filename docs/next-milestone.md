@@ -62,9 +62,14 @@
 - Recover existing grammar mistakes from saved sessions and bundled lesson content. For new mistakes, save the question, learner answer when supplied, and the correction and feedback when available.
 - Record partially correct translations from completed practices, missed grammar questions from saved sessions, and missed vocabulary cards from review. Keep history on the device and leave study scoring and scheduling rules intact.
 
-## Next phase: Mixed grammar review
+## Later milestone: Clear mistakes history
+
+- Add a Clear history action in Mistakes history. Ask for confirmation before clearing all categories, and hide cleared entries permanently, including mistakes recovered from older grammar sessions. Keep recording new mistakes after the reset.
+
+## Mixed grammar review
 
 - Schedule follow-up questions after a passed 15-minute grammar lesson. Use one due-review queue with questions shuffled across all eligible topics, like the flashcard queue.
-- Use the existing spaced follow-up dates as the starting schedule. Revisit missed material sooner and keep topics that are due until their review is complete.
+- Remove the Recommended section from Library → Grammar topics when the mixed review queue launches.
+- Keep existing due dates. Start new reviews one day after passing a lesson, then use 3-, 7-, 14-, 30-, 60-, and 90-day gaps after successful reviews. After a miss, return that topic to the queue the next day and prioritize its unresolved questions. Advance each topic only after all its queued questions are answered.
 - Include optional Arena-graded translation questions within the same queue. If Arena cannot grade a translation, keep its answer and place in the queue so the learner can retry.
 - Keep mixed reviews separate from new lessons and topic pass marks. Record mistakes from the mixed queue in Mistakes history.

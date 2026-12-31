@@ -1,5 +1,4 @@
 export type Difficulty = 'medium' | 'hard';
-export type SessionKind = 'lesson' | 'follow-up';
 
 export type GrammarExercise = {
   id: string;
@@ -15,9 +14,17 @@ export type GrammarQuestion = GrammarExercise & { topicId: string; difficulty: D
 export type GrammarAnswer = { topicId: string; exerciseId: string; correct: boolean };
 
 export const grammarDifficulties: Difficulty[] = ['medium', 'hard'];
-export const followUpIntervals = [1, 3, 7];
-export const repeatMistakeCount = 3;
-export const repeatSessionCount = 2;
+
+export function makeGrammarQuestion(exercise: GrammarExercise, topicId: string, difficulty: Difficulty): GrammarQuestion {
+  const options = exercise.options?.slice();
+  if (options) {
+    for (let index = options.length - 1; index > 0; index -= 1) {
+      const other = Math.floor(Math.random() * (index + 1));
+      [options[index], options[other]] = [options[other], options[index]];
+    }
+  }
+  return { ...exercise, options, topicId, difficulty };
+}
 
 function normalizeAnswer(input: string) {
   return input.normalize('NFC').trim().replace(/[‘’]/gu, "'").replace(/\s+/gu, ' ').toLowerCase();

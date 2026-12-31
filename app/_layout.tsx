@@ -45,6 +45,7 @@ export default function Layout() {
         }}>
           <Stack.Screen name="index" options={{ headerShown: false }} />
           <Stack.Screen name="review" options={{ headerShown: false }} />
+          <Stack.Screen name="grammar-review" options={{ title: 'Grammar review' }} />
           <Stack.Screen name="suggested-words/[topicId]" options={{ headerShown: false }} />
           <Stack.Screen name="grammar-session/[topicId]" options={{ headerShown: false }} />
           <Stack.Screen name="grammar-translation/[topicId]" options={{ title: 'Translation practice' }} />

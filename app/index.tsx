@@ -19,7 +19,7 @@ export default function Today() {
   const study = useVocabularyQuery(useCallback(() => getStudyProgress(db, now), [db, now]));
   const syllabus = useVocabularyQuery(useCallback(() => listGrammarSyllabus(db), [db]));
   const grammar = syllabus && 'data' in syllabus
-    ? syllabus.data.find(topic => !isGrammarTopicComplete(topic)) ?? syllabus.data.find(topic => topic.recommended) ?? syllabus.data[0]
+    ? syllabus.data.find(topic => !isGrammarTopicComplete(topic)) ?? syllabus.data[0]
     : undefined;
   return <Home
     study={study && 'data' in study ? study.data : {

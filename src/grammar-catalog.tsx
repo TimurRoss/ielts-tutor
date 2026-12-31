@@ -3,7 +3,7 @@ import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { isGrammarTopicComplete, listGrammarSyllabus, moveUpcomingGrammarTopic, type GrammarTopicStatus } from './grammar-db';
-import { grammarDifficulties, type Difficulty, type SessionKind } from './grammar';
+import { grammarDifficulties, type Difficulty } from './grammar';
 import { localReviewDay } from './review';
 import { Action, colors, Loading, Message, styles } from './ui';
 import { useVocabularyQuery } from './use-vocabulary-query';
@@ -28,11 +28,10 @@ export function GrammarCatalog({ search }: { search: string }) {
   const completed = topics.filter(isGrammarTopicComplete);
   const upcoming = topics.filter(topic => !isGrammarTopicComplete(topic));
   const nextTopic = allTopics.find(topic => !isGrammarTopicComplete(topic));
-  const recommendations = completed.filter(topic => topic.recommended);
-  const due = completed.filter(topic => topic.reviewDueOn && topic.reviewDueOn <= today && topic.reviewDifficulty);
+  const due = allTopics.filter(topic => isGrammarTopicComplete(topic) && topic.reviewDueOn && topic.reviewDueOn <= today && topic.reviewDifficulty);
 
-  function open(topicId: string, difficulty: Difficulty, kind: SessionKind = 'lesson') {
-    router.push({ pathname: '/grammar-session/[topicId]', params: { topicId, difficulty, kind } });
+  function open(topicId: string, difficulty: Difficulty) {
+    router.push({ pathname: '/grammar-session/[topicId]', params: { topicId, difficulty, kind: 'lesson' } });
   }
 
   async function move(topicId: string, direction: 'up' | 'down') {
@@ -100,19 +99,7 @@ export function GrammarCatalog({ search }: { search: string }) {
     </View>
     {error && <Message error>Could not save this order. Try again.</Message>}
     {topics.length === 0 && <Message>No grammar topics found.</Message>}
-    {!editing && recommendations.length > 0 && <View style={local.group}>
-      <Text style={local.caption}>RECOMMENDED</Text>
-      {recommendations.map(topic => <View key={topic.id} style={styles.panel}>
-        <Text style={local.topicName}>{topic.title}</Text>
-        <Text style={styles.body}>Repeated mistakes in recent practice.</Text>
-        <Action label={`Review lesson: ${topic.title}`} secondary onPress={() => open(topic.id, topic.hardDone ? 'hard' : 'medium')} />
-      </View>)}
-    </View>}
-    {!editing && due.length > 0 && <View style={local.group}>
-      <Text style={local.caption}>FOLLOW-UP DUE</Text>
-      {due.map(topic => <Action key={topic.id} label={`Practice: ${topic.title}`} secondary
-        onPress={() => { if (topic.reviewDifficulty) open(topic.id, topic.reviewDifficulty, 'follow-up'); }} />)}
-    </View>}
+    {!editing && <Action label={`Grammar review · ${due.length} due`} secondary onPress={() => router.push('/grammar-review')} />}
     {!editing && completed.length > 0 && <View style={local.group}>
       <Text style={local.caption}>COMPLETED · {completed.length}</Text>
       {completed.map((topic, index) => topicRow(topic, index, true))}

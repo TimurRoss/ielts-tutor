@@ -1,12 +1,12 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
-import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Keyboard, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { gradeGrammarAnswer, splitGrammarLesson, summarizeGrammarTest, type Difficulty, type GrammarQuestion, type SessionKind } from '../../src/grammar';
+import { gradeGrammarAnswer, splitGrammarLesson, summarizeGrammarTest, type Difficulty, type GrammarQuestion } from '../../src/grammar';
 import { loadGrammarSession, saveGrammarSession, type GrammarSessionAnswer } from '../../src/grammar-db';
 import { loadArenaSettings } from '../../src/arena-settings-store';
-import { GrammarAIExplanation } from '../../src/grammar-ai-explanation';
+import { GrammarQuestionCard } from '../../src/grammar-question-card';
 import { GrammarTranslationQuestion } from '../../src/grammar-translation-question';
 import { earnsTranslationPoint } from '../../src/grammar-test-translation';
 import { getGrammarLesson } from '../../src/grammar-content';
@@ -33,18 +33,20 @@ export default function GrammarSessionRoute() {
   const router = useRouter();
   const valid = typeof params.topicId === 'string'
     && (params.difficulty === 'medium' || params.difficulty === 'hard')
-    && (params.kind === 'lesson' || params.kind === 'follow-up');
+    && params.kind === 'lesson';
+
+  if (params.kind === 'follow-up') return <Redirect href="/grammar-review" />;
 
   if (!valid) return <View style={[styles.screen, styles.content]}>
     <Message error>This grammar session is unavailable.</Message>
     <Action label="Go back" onPress={() => router.back()} />
   </View>;
 
-  return <GrammarSession key={`${params.topicId}-${params.difficulty}-${params.kind}`}
-    topicId={params.topicId!} difficulty={params.difficulty as Difficulty} kind={params.kind as SessionKind} />;
+  return <GrammarSession key={`${params.topicId}-${params.difficulty}`}
+    topicId={params.topicId!} difficulty={params.difficulty as Difficulty} />;
 }
 
-function GrammarSession({ topicId, difficulty, kind }: { topicId: string; difficulty: Difficulty; kind: SessionKind }) {
+function GrammarSession({ topicId, difficulty }: { topicId: string; difficulty: Difficulty }) {
   const router = useRouter();
   const db = useSQLiteContext();
   const insets = useSafeAreaInsets();
@@ -52,7 +54,7 @@ function GrammarSession({ topicId, difficulty, kind }: { topicId: string; diffic
   const [unavailable, setUnavailable] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const [phase, setPhase] = useState<Phase>(kind === 'lesson' ? 'lesson' : 'practice');
+  const [phase, setPhase] = useState<Phase>('lesson');
   const [theoryPage, setTheoryPage] = useState(0);
   const [includeTranslation, setIncludeTranslation] = useState(false);
   const [index, setIndex] = useState(0);
@@ -77,7 +79,7 @@ function GrammarSession({ topicId, difficulty, kind }: { topicId: string; diffic
     setLoadError(false);
     setUnavailable(false);
     setSession(null);
-    loadGrammarSession(db, topicId, difficulty, kind).then(result => {
+    loadGrammarSession(db, topicId, difficulty).then(result => {
       if (!active) return;
       if (!result) {
         setUnavailable(true);
@@ -90,7 +92,7 @@ function GrammarSession({ topicId, difficulty, kind }: { topicId: string; diffic
       setSession(result);
     }, () => { if (active) setLoadError(true); });
     return () => { active = false; };
-  }, [db, topicId, difficulty, kind, attempt]);
+  }, [db, topicId, difficulty, attempt]);
 
   const questions = phase === 'recap' ? session?.recap ?? [] : session?.questions ?? [];
   const question: GrammarQuestion | undefined = questions[index];
@@ -158,7 +160,7 @@ function GrammarSession({ topicId, difficulty, kind }: { topicId: string; diffic
     setSaving(true);
     setSaveError(false);
     try {
-      await saveGrammarSession(db, { id: sessionId.current, topicId, difficulty, kind, answers: updated, passMark: session?.passMark ?? undefined });
+      await saveGrammarSession(db, { id: sessionId.current, topicId, difficulty, answers: updated, passMark: session?.passMark ?? undefined });
       setAnswers(updated);
       setElapsed(formatElapsed(startedAt.current));
       moveTo('results');
@@ -183,9 +185,8 @@ function GrammarSession({ topicId, difficulty, kind }: { topicId: string; diffic
   const theoryPageCount = lessonParts?.theory.length ?? 1;
   const lastTheoryPage = theoryPage === theoryPageCount - 1;
   const testResult = session?.passMark != null ? summarizeGrammarTest(correctCount, topicAnswers.length, session.passMark) : null;
-  const steps = kind === 'follow-up' ? [1, 2] : [1, 2, 3, 4];
-  const step = kind === 'follow-up' ? (phase === 'results' ? 2 : 1)
-    : phase === 'lesson' ? 1 : phase === 'examples' ? 2 : phase === 'results' ? 4 : 3;
+  const steps = [1, 2, 3, 4];
+  const step = phase === 'lesson' ? 1 : phase === 'examples' ? 2 : phase === 'results' ? 4 : 3;
   const stepLabel = phase === 'lesson' ? 'Theory' : phase === 'examples' ? 'Examples'
     : phase === 'results' ? 'Complete' : phase === 'recap' ? 'Quick recap' : 'Practice';
   const translationStart = slot && arenaReady && ('data' in arenaReady && arenaReady.data
@@ -201,7 +202,7 @@ function GrammarSession({ topicId, difficulty, kind }: { topicId: string; diffic
     {!session ? <View style={local.empty}>
       {loadError ? <><Message error>Could not load this grammar session.</Message>
         <Action label="Try again" onPress={() => setAttempt(value => value + 1)} /></>
-        : unavailable ? <><Message>{kind === 'lesson' ? 'Pass the previous topic to unlock this lesson.' : 'This follow-up is no longer due.'}</Message>
+        : unavailable ? <><Message>Pass the previous topic to unlock this lesson.</Message>
           <Action label="Go back" onPress={close} /></> : <Loading />}
     </View> : <>
       <View style={local.progressBlock}>
@@ -240,9 +241,8 @@ function GrammarSession({ topicId, difficulty, kind }: { topicId: string; diffic
                 <Text style={local.caption}>Correct</Text></View>
             </View>
             {testResult && <Text style={styles.body}>Pass mark: {session.passMark}% · {testResult.minimumCorrect} of {topicAnswers.length} correct needed</Text>}
-            {!testResult && <Text style={styles.body}>Follow-up practice completed.</Text>}
           </View>
-          {kind === 'lesson' && !!session.lesson.translations?.[difficulty].length &&
+          {!!session.lesson.translations?.[difficulty].length &&
             <Action label="Practice English translation" secondary
               onPress={openTranslationPractice} />}
         </> : translation ? <GrammarTranslationQuestion key={translation.id} topic={session.lesson.title}
@@ -251,32 +251,9 @@ function GrammarSession({ topicId, difficulty, kind }: { topicId: string; diffic
             translationMistake(session.lesson.title, difficulty, translation, response, assessment))} />
           : question ? <>
           {phase === 'recap' && <Text style={styles.body}>Refresh a point from a completed lesson.</Text>}
-          <View style={styles.panel}>
-            <Text style={local.eyebrow}>QUESTION {index + 1} OF {questions.length}</Text>
-            <Text accessibilityRole="header" style={local.prompt}>{question.prompt}</Text>
-            {question.cue && <View style={local.cue}><Text style={styles.label}>{question.cue}</Text></View>}
-            {question.options ? <View style={local.options}>
-              {question.options.map((option, optionIndex) => <Pressable key={option} accessibilityRole="button" accessibilityLabel={option}
-                accessibilityState={{ selected: answer === option, disabled: grade !== null }} disabled={grade !== null}
-                onPress={() => setAnswer(option)} style={[local.option, answer === option && local.selected,
-                  grade !== null && option === question.answer && local.correctOption,
-                  grade === false && answer === option && local.wrongOption]}>
-                <Text style={[local.optionLetter, answer === option && local.letterSelected]}>{String.fromCharCode(65 + optionIndex)}</Text>
-                <Text style={[styles.label, local.optionText, answer === option && local.selectedText]}>{option}</Text>
-              </Pressable>)}
-            </View> : <TextInput accessibilityLabel="Your answer" placeholder="Enter the missing words"
-              value={answer} onChangeText={setAnswer} editable={grade === null} autoCapitalize="none" autoCorrect={false}
-              style={styles.input} onSubmitEditing={checkAnswer} />}
-          </View>
-          {grade !== null && <View style={[styles.panel, grade ? local.correctOption : local.incorrect]} accessibilityLiveRegion="polite">
-            <Text style={[local.eyebrow, { color: grade ? '#0A5B44' : colors.error }]}>{grade ? 'CORRECT' : 'INCORRECT'}</Text>
-            <Text style={[styles.section, { color: grade ? '#0A5B44' : colors.error }]}>{grade ? 'Correct!' : 'Try to remember'}</Text>
-            {!grade && <Text style={styles.label}>Answer: {question.answer}</Text>}
-            <Text style={styles.body}>{question.explanation}</Text>
-          </View>}
-          {grade !== null && <GrammarAIExplanation key={`${phase}-${index}-${question.id}`}
-            topic={getGrammarLesson(question.topicId)?.title ?? session.lesson.title}
-            difficulty={question.difficulty} question={question} answer={answer} correct={grade} />}
+          <GrammarQuestionCard key={`${phase}-${index}-${question.id}`} question={question}
+            topic={getGrammarLesson(question.topicId)?.title ?? session.lesson.title} number={index + 1} total={questions.length}
+            answer={answer} grade={grade} setAnswer={setAnswer} checkAnswer={checkAnswer} />
           {saveError && <Message error>Could not save this session. Try again to finish.</Message>}
         </> : null}
       </ScrollView>
@@ -325,18 +302,6 @@ const local = StyleSheet.create({
   progress: { flexDirection: 'row', gap: 5 },
   progressPart: { flex: 1, height: 4, borderRadius: 2, backgroundColor: colors.border },
   progressFill: { backgroundColor: colors.blue },
-  prompt: { fontFamily: 'Inter', color: colors.text, fontSize: 22, lineHeight: 30, fontWeight: '700', marginBottom: 6 },
-  cue: { alignSelf: 'flex-start', borderWidth: 1, borderColor: colors.blue, backgroundColor: colors.blueLight, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 5 },
-  options: { gap: 8 },
-  option: { minHeight: 48, borderRadius: 12, borderWidth: 1, borderColor: colors.border, padding: 10, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  optionLetter: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.background, color: colors.muted, textAlign: 'center', textAlignVertical: 'center', fontSize: 12 },
-  optionText: { flex: 1, flexShrink: 1 },
-  letterSelected: { backgroundColor: colors.blue, color: colors.surface },
-  selected: { backgroundColor: colors.blueLight, borderColor: colors.blue },
-  selectedText: { color: colors.blueText },
-  incorrect: { backgroundColor: colors.errorLight },
-  correctOption: { backgroundColor: '#E1F1E9', borderColor: '#A8D9C1' },
-  wrongOption: { backgroundColor: colors.errorLight, borderColor: colors.error },
   metrics: { flexDirection: 'row', gap: 8 },
   metric: { flex: 1, gap: 3 },
   score: { color: colors.text, fontSize: 20, fontWeight: '700' },
