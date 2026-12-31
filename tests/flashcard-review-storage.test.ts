@@ -1,6 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 import {
-  getVocabularyReviewSettings, initializeVocabulary, recordQuickVocabularyReview,
+  deleteVocabularyCard, getVocabularyReviewSettings, initializeVocabulary, listCards, recordQuickVocabularyReview,
   recordVocabularyReview, saveVocabularyReviewSettings,
 } from '../src/vocabulary-db';
 
@@ -8,6 +8,7 @@ type TestParameter = string | number | null;
 type SqliteStatement = {
   run: (...parameters: TestParameter[]) => { changes: number | bigint };
   get: (...parameters: TestParameter[]) => Record<string, unknown> | undefined;
+  all: (...parameters: TestParameter[]) => Record<string, unknown>[];
 };
 type SqliteConnection = {
   exec: (sql: string) => void;
@@ -26,6 +27,9 @@ class TestDatabase {
   }
   async getFirstAsync(sql: string, ...parameters: (string | number | null)[]) {
     return this.database.prepare(sql).get(...parameters) ?? null;
+  }
+  async getAllAsync(sql: string, ...parameters: TestParameter[]) {
+    return this.database.prepare(sql).all(...parameters);
   }
   async prepareAsync(sql: string) {
     return {
@@ -96,4 +100,18 @@ test('quick correct leaves the schedule unchanged and scheduled misses back up o
   await recordVocabularyReview(db, 1, false, now);
   expect(await db.getFirstAsync('SELECT level, due_on AS dueOn FROM vocabulary_reviews WHERE card_id = 1'))
     .toMatchObject({ level: 2, dueOn: '2027-01-07' });
+});
+
+
+test('seeds the 19 bundled Quizlet sets once and keeps deleted starter cards removed', async () => {
+  await initializeVocabulary(db);
+  expect(await db.getFirstAsync('SELECT COUNT(*) AS count FROM vocabulary_starter_sets')).toMatchObject({ count: 19 });
+  expect(await db.getFirstAsync('SELECT COUNT(*) AS count FROM cards')).toMatchObject({ count: 440 });
+  const bilingual = (await listCards(db, 'daily-routine')).find(card => card.definition.includes('строгий режим'));
+  expect(bilingual).toBeDefined();
+  if (!bilingual) throw new Error('Missing imported bilingual card.');
+  await deleteVocabularyCard(db, bilingual.id);
+  await initializeVocabulary(db);
+  expect(await listCards(db, 'daily-routine')).not.toContainEqual(bilingual);
+  expect(await db.getFirstAsync('SELECT COUNT(*) AS count FROM cards')).toMatchObject({ count: 439 });
 });
