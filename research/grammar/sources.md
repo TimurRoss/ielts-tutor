@@ -30,3 +30,10 @@
 | --- | --- |
 | Modals | IDP IELTS on [permission and obligation](https://ielts.idp.com/nepal/about/news-and-articles/article-modals-permission-obligation), [present deductions](https://ielts.idp.com/nepal/about/news-and-articles/article-modals-deductions-about-present), and [past deductions](https://ielts.idp.com/nepal/about/news-and-articles/article-modals-deductions-about-past). |
 | Passives | IDP IELTS on [passives](https://ielts.idp.com/nepal/about/news-and-articles/article-passives) and [advanced passives](https://ielts.idp.com/nepal/about/news-and-articles/article-advanced-passives-review). |
+
+## Reported speech, comparison and contrast
+
+| Topic | Evidence used for scope |
+| --- | --- |
+| Reported Speech | IDP IELTS on [reported statements](https://ielts.idp.com/nepal/about/news-and-articles/article-reported-speech-statements), [reported questions](https://ielts.idp.com/nepal/about/news-and-articles/article-reported-speech-questions), and [reporting verb patterns](https://ielts.idp.com/nepal/about/news-and-articles/article-patterns-reporting-verbs). |
+| Comparison and Contrast | IDP IELTS on [comparative modifiers](https://ielts.idp.com/nepal/about/news-and-articles/article-modifying-comparatives), [contrasting clauses and phrases](https://ielts.idp.com/nepal/about/news-and-articles/article-contrasting-ideas-although-despite-others), and [IELTS Task 1 comparisons](https://ielts.idp.com/nepal/about/news-and-articles/article-task-1-effectively-comparing-key-points). |

@@ -101,3 +101,9 @@
 - Provide Medium and Hard theory, topic tests, follow-up questions for Grammar review, and standalone translation practice for both lessons. Use the [verified rules in the source list](../research/grammar/sources.md#past-narrative-and-future-forms) and original examples and exercises.
 
 - Add Modals and Passives after Future Forms. Cover rules, permission, and deductions in Modals. Cover simple, perfect, modal, and reporting passives in Passives, with examples for IELTS process descriptions. The sourced rules are listed in the [grammar references](../research/grammar/sources.md#modals-and-passives).
+
+- Add Reported Speech and Comparison and Contrast after Passives, with Medium and Hard lessons, tests, spaced review, and standalone translation practice. See the [grammar references](../research/grammar/sources.md#reported-speech-comparison-and-contrast).
+
+## Quizlet starter sets
+
+- Include the full ACTUAL and IELTS Friday Topics exports in the same milestone as the new lessons. Keep the original terms and definitions, including Russian translations. Use stable set IDs so app updates do not restore cards the learner deleted. Both IELTS Friday Topics sets belong in Food.

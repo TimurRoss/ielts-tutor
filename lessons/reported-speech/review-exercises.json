@@ -1,0 +1,18 @@
+{
+  "medium": [
+    {"id":"reported-speech-rm1","prompt":"Choose the verb: The guide ___ us that the museum was closed.","options":["told","said"],"answer":"told","explanation":"Told takes us as its direct object."},
+    {"id":"reported-speech-rm2","prompt":"Complete the phrase: She said ___ the students that the test was over.","options":["to","at","for"],"answer":"to","explanation":"Use to between say and the listener."},
+    {"id":"reported-speech-rm3","prompt":"Backshift: 'I am reading.' He said he ___ reading.","cue":"am","answer":"was","explanation":"Am reading shifts to was reading in a backshifted report."},
+    {"id":"reported-speech-rm4","prompt":"On Tuesday she said, 'I will return tomorrow.' On Thursday, which day was the planned return?","options":["Wednesday","Thursday","Friday"],"answer":"Wednesday","explanation":"Tomorrow refers to the day after Tuesday, when she spoke."},
+    {"id":"reported-speech-rm5","prompt":"Choose the reported question: 'Did you finish?' He asked ___.","options":["whether I had finished","whether had I finished","if did I finish"],"answer":"whether I had finished","explanation":"Whether introduces a yes/no question with statement order."},
+    {"id":"reported-speech-rm6","prompt":"Choose the reported question: 'Why are you late?' She asked ___.","options":["why I was late","why was I late","if why I was late"],"answer":"why I was late","explanation":"Keep why and put the subject before the verb."}
+  ],
+  "hard": [
+    {"id":"reported-speech-rh1","prompt":"The office still closes at six. Which report presents the time as current?","options":["She said the office closes at six.","She said the office closed at six."],"answer":"She said the office closes at six.","explanation":"Keeping closes presents the schedule as current."},
+    {"id":"reported-speech-rh2","prompt":"Choose the backshifted report that leaves the current schedule open.","options":["He said the shop closed at five.","He said the shop closes at five."],"answer":"He said the shop closed at five.","explanation":"Closed reports the earlier statement without confirming the current schedule."},
+    {"id":"reported-speech-rh3","prompt":"Complete the offer: The assistant offered ___ the chart. Use revise as a to-infinitive.","cue":"revise","answer":"to revise","explanation":"Offer takes to plus a base verb for the speaker's voluntary action."},
+    {"id":"reported-speech-rh4","prompt":"Complete the proposal with the -ing form: The authors suggested ___ the survey.","cue":"repeat","answer":"repeating","explanation":"Suggest can take the -ing form for a proposed action."},
+    {"id":"reported-speech-rh5","prompt":"Choose the warning pattern: The lecturer warned us ___.","options":["not to rely on one source","not rely on one source","to not relying on one source"],"answer":"not to rely on one source","explanation":"Warn someone not to plus a base verb gives a warning against an action."},
+    {"id":"reported-speech-rh6","prompt":"Complete the formal proposal using the base form: She suggested that he ___ the sample.","cue":"enlarge","answer":"enlarge","explanation":"A formal suggest that-clause can use the base verb with any subject."}
+  ]
+}

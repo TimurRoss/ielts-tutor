@@ -11,6 +11,8 @@ const pools: Record<'medium' | 'hard', TranslationExercise[]>[] = [
   require('../lessons/future-forms/translation-exercises.json'),
   require('../lessons/modals/translation-exercises.json'),
   require('../lessons/passives/translation-exercises.json'),
+  require('../lessons/reported-speech/translation-exercises.json'),
+  require('../lessons/comparison-and-contrast/translation-exercises.json'),
 ];
 
 test('picks up to ten distinct exercises from every difficulty without modifying the pool', () => {

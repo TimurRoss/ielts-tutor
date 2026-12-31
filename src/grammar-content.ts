@@ -84,6 +84,26 @@ export const grammarLessons: GrammarLesson[] = [
     reviewExercises: require('../lessons/passives/review-exercises.json'),
     translations: require('../lessons/passives/translation-exercises.json'),
   },
+  {
+    id: 'reported-speech',
+    title: 'Reported Speech',
+    summary: 'Report what someone said or asked and make the context clear.',
+    markdown: require('../lessons/reported-speech/lesson.md'),
+    images: {},
+    exercises: require('../lessons/reported-speech/exercises.json'),
+    reviewExercises: require('../lessons/reported-speech/review-exercises.json'),
+    translations: require('../lessons/reported-speech/translation-exercises.json'),
+  },
+  {
+    id: 'comparison-and-contrast',
+    title: 'Comparison and Contrast',
+    summary: 'Compare results, describe degrees of difference, and connect contrasting ideas.',
+    markdown: require('../lessons/comparison-and-contrast/lesson.md'),
+    images: {},
+    exercises: require('../lessons/comparison-and-contrast/exercises.json'),
+    reviewExercises: require('../lessons/comparison-and-contrast/review-exercises.json'),
+    translations: require('../lessons/comparison-and-contrast/translation-exercises.json'),
+  },
 ];
 
 export function getGrammarLesson(topicId: string) {

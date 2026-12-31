@@ -15,3 +15,9 @@ scripts/sign-android-apk.sh android/app/build/outputs/apk/release/app-release.ap
 ```
 
 The signing script uses `release.p12` and `password` from `$HOME/.local/share/ielts-tutor/android-signing`, or from `IELTS_ANDROID_SIGNING_DIR` when set. The PKCS#12 key alias is `ielts-tutor`. Keep both files outside the repository and preserve them for future releases. Verify the signed APK on an Android device before uploading it.
+
+## Quizlet starter sets
+
+Export each owned Quizlet set with a tab between the term and definition, and a new line between cards. Put the TXT or TSV files next to a JSON manifest. Each manifest entry supplies a stable `id`, an existing `topicId`, and a `file` name. For example, `{ "id": "quizlet-food-1", "topicId": "food", "file": "food-1.tsv" }`.
+
+Run `node scripts/prepare-quizlet-starter.mjs path/to/manifest.json` to validate all exports and print the starter set array. Bundle the resulting data through `src/quizlet-starter.ts` once all requested sets are available.
