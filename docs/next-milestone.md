@@ -94,3 +94,8 @@
 - Use three distinct flower states with editable vector sources: a bright open bloom for Well remembered, a quieter half-open flower for Needs review, and a closed bud for New or weak. Make the stages recognizable by silhouette as well as by color.
 - Show 100 flowers in a mixed arrangement scaled to the percentage of each group. Keep the arrangement stable between visits and show an empty state when there are no cards to count.
 - Add a compact version of the same garden below Review Words on Today. Tapping it opens the Words tab in Statistics.
+
+## Grammar curriculum expansion
+
+- Add Past Narrative and Habits and Future Forms after Relative Clauses in the default syllabus. Append the new lessons to existing installs through the syllabus migration so saved order and completions carry forward.
+- Provide Medium and Hard theory, topic tests, follow-up questions for Grammar review, and standalone translation practice for both lessons. Use the [verified rules in the source list](../research/grammar/sources.md#past-narrative-and-future-forms) and original examples and exercises.

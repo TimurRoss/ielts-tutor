@@ -7,15 +7,22 @@ const pools: Record<'medium' | 'hard', TranslationExercise[]>[] = [
   require('../lessons/present-perfect-vs-past-simple/translation-exercises.json'),
   require('../lessons/conditionals/translation-exercises.json'),
   require('../lessons/relative-clauses/translation-exercises.json'),
+  require('../lessons/past-narrative-and-habits/translation-exercises.json'),
+  require('../lessons/future-forms/translation-exercises.json'),
 ];
 
 test('picks up to ten distinct exercises from every difficulty without modifying the pool', () => {
+  const usedIds = new Set<string>();
   for (const pool of pools) {
     for (const exercises of Object.values(pool)) {
       const originalIds = exercises.map(exercise => exercise.id);
       expect(exercises).toHaveLength(10);
       expect(new Set(exercises.map(exercise => exercise.source)).size).toBe(10);
-      expect(exercises.every(exercise => !!exercise.hint?.trim())).toBe(true);
+      expect(exercises.every(exercise => !!exercise.hint?.trim() && exercise.references.length > 0 && !!exercise.targetGrammar.trim())).toBe(true);
+      for (const id of originalIds) {
+        expect(usedIds.has(id)).toBe(false);
+        usedIds.add(id);
+      }
       const selected = selectTranslationQuestions(exercises, 10);
       expect(new Set(selected.map(exercise => exercise.id)).size).toBe(10);
       expect(selectTranslationQuestions(exercises, 5)).toHaveLength(5);

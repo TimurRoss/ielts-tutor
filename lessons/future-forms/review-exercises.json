@@ -1,0 +1,18 @@
+{
+  "medium": [
+    {"id":"future-forms-rm1","prompt":"You have just heard a knock and decide to open the door. Complete using will: I ___ the door.","answer":"will open","explanation":"The decision is made now. Use will plus the base verb."},
+    {"id":"future-forms-rm2","prompt":"The glass is about to slide off the tilted tray. Which prediction highlights the evidence?","options":["It's going to fall.","It fell yesterday.","It falls every day."],"answer":"It's going to fall.","explanation":"The tilted tray provides evidence now, so going to highlights the likely result."},
+    {"id":"future-forms-rm3","prompt":"You decided yesterday to join a club. Complete with going to: I ___ join the art club.","answer":"am going to","explanation":"The intention predates this conversation. Use am going to with I."},
+    {"id":"future-forms-rm4","prompt":"A meeting with the librarian is confirmed for 2 tomorrow. Complete with the present continuous of meet: We ___ at the library.","cue":"meet","answer":"are meeting","explanation":"A confirmed meeting is a concrete arrangement. Use are meeting."},
+    {"id":"future-forms-rm5","prompt":"Choose the neutral prediction using will.","options":["I think housing costs will rise.","I think housing costs will rises.","I think housing costs will rising."],"answer":"I think housing costs will rise.","explanation":"An opinion about the future can use will followed by the base form rise."},
+    {"id":"future-forms-rm6","prompt":"The dentist has confirmed your appointment for Monday. Choose the present continuous form.","options":["I'm seeing the dentist on Monday.","I'll have seen the dentist by Monday.","I saw the dentist on Monday."],"answer":"I'm seeing the dentist on Monday.","explanation":"The appointment is arranged. Am seeing presents it as a future arrangement."}
+  ],
+  "hard": [
+    {"id":"future-forms-rh1","prompt":"The test will be halfway through at this time tomorrow. Complete with take in the future continuous: The class ___ a test then.","cue":"take","answer":"will be taking","explanation":"The test is in progress at the future point. Use will be plus -ing."},
+    {"id":"future-forms-rh2","prompt":"The report must be ready by Tuesday. Complete with finish in the future perfect: We ___ it by Tuesday.","cue":"finish","answer":"will have finished","explanation":"By Tuesday gives the deadline for completion. Use will have plus the participle."},
+    {"id":"future-forms-rh3","prompt":"Choose the present simple in the future time clause: By the time the guests ___, we will have set the table.","options":["arrive","will arrive","arrived"],"answer":"arrive","explanation":"After by the time, use the present simple for the future arrival."},
+    {"id":"future-forms-rh4","prompt":"Which sentence explicitly places the activity in progress at 9 tomorrow?","options":["I'll be reviewing the notes at 9 tomorrow.","I'll have reviewed the notes by 9 tomorrow.","I reviewed the notes at 9 yesterday."],"answer":"I'll be reviewing the notes at 9 tomorrow.","explanation":"Will be reviewing places the activity in progress at the specified time."},
+    {"id":"future-forms-rh5","prompt":"Complete with take in the future perfect: By next week, the team ___ all the photographs.","cue":"take","answer":"will have taken","explanation":"The photographs will be complete by next week. Taken is the past participle."},
+    {"id":"future-forms-rh6","prompt":"Complete the time clause with open in the present simple: By the time the museum ___, we will have bought tickets.","cue":"open","answer":"opens","explanation":"The future time clause after by the time takes the present simple. Museum is singular."}
+  ]
+}

@@ -4,6 +4,8 @@ const bundles: Record<Difficulty, GrammarExercise[]>[][] = [
   [require('../lessons/present-perfect-vs-past-simple/exercises.json'), require('../lessons/present-perfect-vs-past-simple/review-exercises.json')],
   [require('../lessons/conditionals/exercises.json'), require('../lessons/conditionals/review-exercises.json')],
   [require('../lessons/relative-clauses/exercises.json'), require('../lessons/relative-clauses/review-exercises.json')],
+  [require('../lessons/past-narrative-and-habits/exercises.json'), require('../lessons/past-narrative-and-habits/review-exercises.json')],
+  [require('../lessons/future-forms/exercises.json'), require('../lessons/future-forms/review-exercises.json')],
 ];
 
 const gap = {
@@ -25,8 +27,8 @@ test('matches a selected option exactly', () => {
 });
 
 test('every bundled topic has independent exercises at both difficulties', () => {
+  const ids = new Set<string>();
   for (const [main, followUp] of bundles) {
-    const ids = new Set<string>();
     for (const level of grammarDifficulties) {
       expect(main[level].length).toBeGreaterThanOrEqual(15);
       expect(main[level].length).toBeLessThanOrEqual(30);

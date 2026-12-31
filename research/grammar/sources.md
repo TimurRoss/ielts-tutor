@@ -16,3 +16,10 @@
 | Present Perfect vs Past Simple | [IDP Present Perfect](https://ielts.idp.com/nepal/about/news-and-articles/article-present-perfect), B1–B2 linked articles on simple versus continuous and time adverbs, [Englisch-hilfen 4419](https://www.englisch-hilfen.de/en/exercises/tenses/simple_past_present_perfect.htm), Grammarway 4 Unit 1. |
 | Conditionals | IDP B1–B2 index entry on zero, first and second, [third and mixed forms](https://ielts.idp.com/nepal/about/news-and-articles/article-conditionals-third-mixed), and [C1 conditional inversion](https://ielts.idp.com/nepal/about/news-and-articles/article-inversion-conditionals). The zero/first/second article did not open during preparation. Verify the link or record the gap and use a checked secondary source. |
 | Relative Clauses | IDP articles on [defining clauses](https://ielts.idp.com/nepal/about/news-and-articles/article-relative-clauses-defining-relative-clauses) and [non-defining clauses](https://ielts.idp.com/nepal/about/news-and-articles/article-relative-clauses-non-defining-relative-clauses). Use Grammarway 4's clauses unit for a secondary cross-check. |
+
+## Past narrative and future forms
+
+| Topic | Evidence used for scope |
+| --- | --- |
+| Past Narrative and Habits | IDP IELTS on [past continuous and past simple](https://ielts.idp.com/nepal/about/news-and-articles/article-past-continuous-past-simple), [past habits](https://ielts.idp.com/nepal/about/news-and-articles/article-past-habits-used-to-would-past-simple), and the [past perfect](https://ielts.idp.com/nepal/about/news-and-articles/article-past-perfect). |
+| Future Forms | IDP IELTS on [will, going to, and the present continuous](https://ielts.idp.com/nepal/about/news-and-articles/article-future-forms-will-be-going-present-continuous) and the [future continuous and future perfect](https://ielts.idp.com/nepal/about/news-and-articles/article-future-continuous-future-perfect). |

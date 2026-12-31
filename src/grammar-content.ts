@@ -44,6 +44,26 @@ export const grammarLessons: GrammarLesson[] = [
     reviewExercises: require('../lessons/relative-clauses/review-exercises.json'),
     translations: require('../lessons/relative-clauses/translation-exercises.json'),
   },
+  {
+    id: 'past-narrative-and-habits',
+    title: 'Past Narrative and Habits',
+    summary: 'Tell a past story and describe habits and states that have changed.',
+    markdown: require('../lessons/past-narrative-and-habits/lesson.md'),
+    images: {},
+    exercises: require('../lessons/past-narrative-and-habits/exercises.json'),
+    reviewExercises: require('../lessons/past-narrative-and-habits/review-exercises.json'),
+    translations: require('../lessons/past-narrative-and-habits/translation-exercises.json'),
+  },
+  {
+    id: 'future-forms',
+    title: 'Future Forms',
+    summary: 'Choose a form for a decision, a plan, or a future time reference.',
+    markdown: require('../lessons/future-forms/lesson.md'),
+    images: {},
+    exercises: require('../lessons/future-forms/exercises.json'),
+    reviewExercises: require('../lessons/future-forms/review-exercises.json'),
+    translations: require('../lessons/future-forms/translation-exercises.json'),
+  },
 ];
 
 export function getGrammarLesson(topicId: string) {
